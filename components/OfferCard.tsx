@@ -90,7 +90,9 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
       {offer.type === "mfo" ? (
         <div className="mt-3 rounded-[12px] bg-page px-3 py-2.5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <span className="text-[12px] text-muted">Переплата за {term} дн.</span>
+            <span className="text-[12px] text-muted">
+              Переплата за {term} дн.{offer.firstLoanFree && isFirstLoan ? " (первый займ)" : ""}
+            </span>
             <span className="num text-[16px] font-bold text-ink">
               {over === 0 ? "0 ₽" : rub(over)}
             </span>

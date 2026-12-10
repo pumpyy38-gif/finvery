@@ -67,7 +67,7 @@ export function filterOffers(list: Offer[], filters: CatalogFilters): Offer[] {
     if (filters.credit === "bad" && !offer.tags.includes("plohaya-ki")) return false;
 
     for (const tag of filters.tags) {
-      if (!offer.tags.includes(tag)) return false;
+      if (!offerHasTag(offer, tag)) return false;
     }
 
     return true;
@@ -103,8 +103,15 @@ export function sortOffers(list: Offer[], sort: SortValue, amount: number, term:
   return copy;
 }
 
+export function offerHasTag(offer: Offer, tag: string): boolean {
+  if (offer.tags.includes(tag)) return true;
+  if (tag === "na-kartu") return offer.gettingMethods.includes("card");
+  if (tag === "sbp") return offer.gettingMethods.includes("sbp");
+  return false;
+}
+
 export function countByTag(list: Offer[], tag: string): number {
-  return list.filter((o) => o.type === "mfo" && o.tags.includes(tag)).length;
+  return list.filter((o) => o.type === "mfo" && offerHasTag(o, tag)).length;
 }
 
 export const ACTIVE_FILTER_TAGS = [
