@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+storage
+.env
+.env.local
+.env.production
+.env.production.local
+*.log
+.DS_Store
+screenshots
+app.tar.gz
+scripts/deploy/node_modules
+scripts/deploy/deploy_key
+scripts/deploy/deploy_key.pub
+scripts/deploy/.env.production.local
+scripts/deploy/nginx-finvery.conf

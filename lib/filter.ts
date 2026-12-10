@@ -1,0 +1,119 @@
+import type { GettingMethod, Offer } from "./types";
+import { overpayment, type SortValue } from "./format";
+
+export type CatalogFilters = {
+  amount: number;
+  term: number;
+  method: GettingMethod | "any";
+  age: number;
+  credit: "any" | "good" | "bad";
+  tags: string[];
+  onlyRegistry: boolean;
+  sort: SortValue;
+};
+
+export const DEFAULT_FILTERS: CatalogFilters = {
+  amount: 15000,
+  term: 21,
+  method: "any",
+  age: 30,
+  credit: "any",
+  tags: [],
+  onlyRegistry: false,
+  sort: "approval",
+};
+
+export const APPROVAL_RANK: Record<Offer["approvalLevel"], number> = {
+  high: 0,
+  medium: 1,
+  low: 2,
+};
+
+export function matchesAmountTerm(offer: Offer, amount: number, term: number): boolean {
+  if (offer.type !== "mfo") return true;
+  return amount >= offer.amountMin && amount <= offer.amountMax && term >= offer.termMin && term <= offer.termMax;
+}
+
+export function matchesMethod(offer: Offer, method: GettingMethod | "any"): boolean {
+  if (method === "any") return true;
+  return offer.gettingMethods.includes(method);
+}
+
+export function countQuickMatches(
+  list: Offer[],
+  amount: number,
+  term: number,
+  method: GettingMethod | "any",
+  firstLoan: boolean,
+): number {
+  return list.filter((offer) => {
+    if (offer.type !== "mfo") return false;
+    if (!matchesAmountTerm(offer, amount, term)) return false;
+    if (!matchesMethod(offer, method)) return false;
+    if (firstLoan && !offer.firstLoanFree) return false;
+    return true;
+  }).length;
+}
+
+export function filterOffers(list: Offer[], filters: CatalogFilters): Offer[] {
+  const result = list.filter((offer) => {
+    if (offer.type !== "mfo") return false;
+
+    if (filters.onlyRegistry && !offer.regNumber.startsWith("№")) return false;
+    if (!matchesAmountTerm(offer, filters.amount, filters.term)) return false;
+    if (!matchesMethod(offer, filters.method)) return false;
+    if (filters.age < offer.requirements.ageMin || filters.age > offer.requirements.ageMax) return false;
+
+    if (filters.credit === "bad" && !offer.tags.includes("plohaya-ki")) return false;
+
+    for (const tag of filters.tags) {
+      if (!offer.tags.includes(tag)) return false;
+    }
+
+    return true;
+  });
+
+  return sortOffers(result, filters.sort, filters.amount, filters.term);
+}
+
+export function sortOffers(list: Offer[], sort: SortValue, amount: number, term: number): Offer[] {
+  const copy = [...list];
+  switch (sort) {
+    case "approval":
+      copy.sort(
+        (a, b) =>
+          APPROVAL_RANK[a.approvalLevel] - APPROVAL_RANK[b.approvalLevel] ||
+          (b.rating ?? 0) - (a.rating ?? 0),
+      );
+      break;
+    case "overpay":
+      copy.sort(
+        (a, b) =>
+          overpayment(a, amount, term, true) - overpayment(b, amount, term, true) ||
+          (b.rating ?? 0) - (a.rating ?? 0),
+      );
+      break;
+    case "rate":
+      copy.sort((a, b) => a.rateDayCalc - b.rateDayCalc || (b.rating ?? 0) - (a.rating ?? 0));
+      break;
+    case "rating":
+      copy.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+      break;
+  }
+  return copy;
+}
+
+export function countByTag(list: Offer[], tag: string): number {
+  return list.filter((o) => o.type === "mfo" && o.tags.includes(tag)).length;
+}
+
+export const ACTIVE_FILTER_TAGS = [
+  { tag: "bez-procentov", label: "Без процентов" },
+  { tag: "pervyj-zajm", label: "Первый займ" },
+  { tag: "po-pasportu", label: "По паспорту" },
+  { tag: "na-kartu", label: "На карту" },
+  { tag: "sbp", label: "По СБП" },
+  { tag: "plohaya-ki", label: "С плохой КИ" },
+  { tag: "srochno", label: "Срочно" },
+  { tag: "vysokoe-odobrenie", label: "Часто одобряют" },
+];

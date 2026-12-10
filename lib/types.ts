@@ -1,0 +1,91 @@
+export type OfferType = "mfo" | "debit" | "credit" | "service";
+export type GettingMethod = "card" | "sbp" | "account" | "cash";
+export type ApprovalLevel = "high" | "medium" | "low";
+
+export type Review = {
+  author: string;
+  date: string;
+  rating: number;
+  text: string;
+};
+
+export type FaqItem = {
+  q: string;
+  a: string;
+};
+
+export type Offer = {
+  id: string;
+  slug: string;
+  name: string;
+  legalName: string;
+  inn: string;
+  regNumber: string;
+  type: OfferType;
+  logoText: string;
+  logoColor: string;
+  amountMin: number;
+  amountMax: number;
+  termMin: number;
+  termMax: number;
+  rateDayMin: number;
+  rateDayMax: number;
+  /** Ставка, по которой считаем демонстрационную переплату, % в день */
+  rateDayCalc: number;
+  pskMin: number;
+  pskMax: number;
+  firstLoanFree: boolean;
+  approvalLevel: ApprovalLevel;
+  gettingMethods: GettingMethod[];
+  requirements: {
+    ageMin: number;
+    ageMax: number;
+    docs: string[];
+    creditHistory: string;
+  };
+  tags: string[];
+  rating: number | null;
+  reviewsCount: number;
+  offerUrl: string;
+  updatedAt: string;
+  highlights: string[];
+  tagline: string;
+  about: string;
+  pros: string[];
+  attention: string[];
+  reviews: Review[];
+  faq: FaqItem[];
+  /** Для банковских карт и сервисов — короткие условия вместо срока займа */
+  cardTerms?: {
+    service: string;
+    cashback?: string;
+    grace?: string;
+    limitNote?: string;
+    rateText?: string;
+  };
+  /** Черновик не показывается на сайте */
+  published?: boolean;
+};
+
+export type Article = {
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+  date: string;
+  readingTime: number;
+  author: string;
+  content: string;
+};
+
+export type Collection = {
+  slug: string;
+  h1: string;
+  title: string;
+  description: string;
+  lead: string;
+  bullets: string[];
+  sections: { heading: string; text: string }[];
+  faq: FaqItem[];
+  updatedAt: string;
+};

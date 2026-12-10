@@ -1,0 +1,36 @@
+name: Deploy to VPS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-finvery
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Install rsync on server
+        run: ssh "root@${{ secrets.SSH_HOST }}" "command -v rsync >/dev/null || (apt-get install -y rsync >/dev/null)"
+
+      - name: Sync files
+        run: |
+          rsync -az --delete \
+            --exclude '.git' --exclude 'node_modules' --exclude '.next' \
+            --exclude 'storage' --exclude '.env.production' --exclude 'scripts/deploy' \
+            ./ "root@${{ secrets.SSH_HOST }}:/opt/finvery/"
+
+      - name: Build and restart
+        run: |
+          ssh "root@${{ secrets.SSH_HOST }}" "cd /opt/finvery && npm ci --no-audit --no-fund && npm run build && pm2 restart finvery --update-env && sleep 2 && curl -s -o /dev/null -w 'http %{http_code}\n' http://127.0.0.1:3000/"
