@@ -210,7 +210,7 @@ export default async function OfferPage({ params }: { params: Promise<Params> })
               </section>
             )}
 
-            <section className="mt-8">
+            <section className={offer.type === "mfo" ? undefined : "mt-8"}>
               <h2 className="text-[24px] font-extrabold sm:text-[28px]">Условия</h2>
               <div className="mt-3 overflow-hidden rounded-[20px] border border-line bg-white">
                 <table className="w-full text-[14px]">
