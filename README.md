@@ -132,5 +132,7 @@ scripts/fetch-fonts.py            скрипт обновления шрифто
 Переменные окружения на сервере — `/opt/finvery/.env.production`:
 `ADMIN_PASSWORD`, `ADMIN_SECRET`, `DATA_DIR`, `PORT`. Файл в git не хранится и CI его не трогает.
 
-DNS: A-запись `finvery.ru` и `www` должна указывать на `84.54.30.126`. После переключения
-DNS включить HTTPS: `certbot --nginx -d finvery.ru -d www.finvery.ru --redirect`.
+DNS: A-запись `finvery.ru` указывает на `84.54.30.126`, HTTPS включён (`certbot --nginx`,
+сертификат Let's Encrypt, автопродление через `certbot.timer`, http → https редирект).
+`www.finvery.ru` нужно направить туда же (A-запись или CNAME на `finvery.ru`), после чего
+повторить `certbot --nginx -d finvery.ru -d www.finvery.ru --redirect`.
