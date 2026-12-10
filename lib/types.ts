@@ -65,6 +65,8 @@ export type Offer = {
   };
   /** Черновик не показывается на сайте */
   published?: boolean;
+  /** Логотип бренда (локальный файл или URL) */
+  logoUrl?: string;
 };
 
 export type Article = {

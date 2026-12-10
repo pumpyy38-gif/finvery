@@ -123,10 +123,19 @@ export default async function OfferPage({ params }: { params: Promise<Params> })
             <div className="flex flex-wrap items-start gap-4">
               <span
                 aria-hidden="true"
-                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[16px] text-[22px] font-extrabold text-white"
-                style={{ backgroundColor: offer.logoColor }}
+                className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[16px] border border-line bg-white"
               >
-                {offer.logoText}
+                {offer.logoUrl ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img src={offer.logoUrl} alt="" className="h-full w-full object-contain p-1" />
+                ) : (
+                  <span
+                    className="flex h-full w-full items-center justify-center text-[22px] font-extrabold text-white"
+                    style={{ backgroundColor: offer.logoColor }}
+                  >
+                    {offer.logoText}
+                  </span>
+                )}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">

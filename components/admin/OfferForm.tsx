@@ -226,6 +226,14 @@ export function OfferForm({ initial, isNew }: { initial: Offer; isNew: boolean }
                 <input className={inputClass.replace("mt-1", "mt-0")} value={offer.logoColor} onChange={(e) => set("logoColor", e.target.value)} />
               </div>
             </Field>
+            <Field label="Логотип бренда" hint="Путь вида /brand/offers/finmoll.png или внешний URL. Пусто — будут инициалы.">
+              <input
+                className={inputClass}
+                value={offer.logoUrl ?? ""}
+                onChange={(e) => set("logoUrl", e.target.value)}
+                placeholder="/brand/offers/…"
+              />
+            </Field>
             <Field label="Короткий слоган">
               <input className={inputClass} value={offer.tagline} onChange={(e) => set("tagline", e.target.value)} />
             </Field>

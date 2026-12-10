@@ -48,11 +48,20 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
     >
       <div className="flex items-start gap-3">
         <span
+          className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-line bg-white"
           aria-hidden="true"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] text-[15px] font-extrabold text-white"
-          style={{ backgroundColor: offer.logoColor }}
         >
-          {offer.logoText}
+          {offer.logoUrl ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={offer.logoUrl} alt="" className="h-full w-full object-contain p-[3px]" loading="lazy" />
+          ) : (
+            <span
+              className="flex h-full w-full items-center justify-center text-[15px] font-extrabold text-white"
+              style={{ backgroundColor: offer.logoColor }}
+            >
+              {offer.logoText}
+            </span>
+          )}
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-[17px] font-bold leading-tight text-ink">{offer.name}</h3>
