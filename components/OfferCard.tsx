@@ -123,17 +123,17 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
       <dl className="mt-2.5">
         {rows.map((r) => (
           <div key={r.k} className="flex items-baseline justify-between gap-3 border-b border-line/70 py-[7px]">
-            <dt className="text-[13px] text-muted">{r.k}</dt>
-            <dd className="num text-[14px] font-semibold text-ink">{r.v}</dd>
+            <dt className="min-w-0 text-[13px] leading-snug text-muted">{r.k}</dt>
+            <dd className="num shrink-0 whitespace-nowrap text-[14px] font-semibold text-ink">{r.v}</dd>
           </div>
         ))}
         {offer.type === "mfo" && (
           <div className="flex items-baseline justify-between gap-3 py-[7px]">
-            <dt className="text-[13px] text-muted">
+            <dt className="min-w-0 text-[13px] leading-snug text-muted">
               Переплата за {term} {pluralDays(term)}
               {offer.firstLoanFree && isFirstLoan ? ", первый займ" : ""}
             </dt>
-            <dd className={`num text-[18px] font-extrabold ${over === 0 ? "text-success" : "text-ink"}`}>
+            <dd className={`num shrink-0 whitespace-nowrap text-[18px] font-extrabold ${over === 0 ? "text-success" : "text-ink"}`}>
               {over === 0 ? "0 ₽" : rub(over)}
             </dd>
           </div>
