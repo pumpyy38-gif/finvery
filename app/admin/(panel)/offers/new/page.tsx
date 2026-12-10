@@ -1,4 +1,5 @@
-import { OfferForm, emptyOffer } from "@/components/admin/OfferForm";
+import { OfferForm } from "@/components/admin/OfferForm";
+import { emptyOffer } from "@/lib/offer-defaults";
 
 export const metadata = { title: "Новое предложение — админка", robots: { index: false } };
 

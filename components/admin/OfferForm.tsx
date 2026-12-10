@@ -20,46 +20,6 @@ const TYPES: { value: OfferType; label: string }[] = [
   { value: "service", label: "Кредитный сервис" },
 ];
 
-export function emptyOffer(): Offer {
-  return {
-    id: "",
-    slug: "",
-    name: "",
-    legalName: "",
-    inn: "",
-    regNumber: "№ ",
-    type: "mfo",
-    logoText: "",
-    logoColor: "#4F46E5",
-    amountMin: 1000,
-    amountMax: 30000,
-    termMin: 7,
-    termMax: 30,
-    rateDayMin: 0,
-    rateDayMax: 0.8,
-    rateDayCalc: 0.8,
-    pskMin: 0,
-    pskMax: 292,
-    firstLoanFree: true,
-    approvalLevel: "high",
-    gettingMethods: ["card", "sbp"],
-    requirements: { ageMin: 18, ageMax: 70, docs: ["Паспорт РФ", "Карта на ваше имя"], creditHistory: "Без требований" },
-    tags: ["po-pasportu"],
-    rating: null,
-    reviewsCount: 0,
-    offerUrl: "",
-    updatedAt: new Date().toISOString().slice(0, 10),
-    highlights: [],
-    tagline: "",
-    about: "",
-    pros: [],
-    attention: [],
-    reviews: [],
-    faq: [],
-    published: true,
-  };
-}
-
 function Field({
   label,
   hint,
