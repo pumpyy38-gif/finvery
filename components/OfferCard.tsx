@@ -4,14 +4,12 @@ import Link from "next/link";
 import { Star, Columns3, Check, ArrowRight } from "lucide-react";
 import type { Offer } from "@/lib/types";
 import {
-  approvalLabel,
   getMetrics,
   number,
   overpayment,
   percent,
   pskText,
   rub,
-  totalReturn,
   reviewsWord,
 } from "@/lib/format";
 import { useCompare } from "@/lib/use-compare";
@@ -25,30 +23,42 @@ type Props = {
   compact?: boolean;
 };
 
-const TONE: Record<string, string> = {
-  high: "bg-success-soft text-success",
-  medium: "bg-warn-soft text-warn",
-  low: "bg-page text-muted",
-};
+function pluralDays(n: number) {
+  const m = n % 10;
+  const h = n % 100;
+  if (m === 1 && h !== 11) return "день";
+  if (m >= 2 && m <= 4 && (h < 12 || h > 14)) return "дня";
+  return "дней";
+}
 
 export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = false }: Props) {
   const compare = useCompare();
   const metrics = getMetrics(offer);
   const over = offer.type === "mfo" ? overpayment(offer, amount, term, isFirstLoan) : 0;
-  const total = offer.type === "mfo" ? totalReturn(offer, amount, term, isFirstLoan) : 0;
-  const loanAmount = offer.type === "mfo" ? Math.min(Math.max(amount, offer.amountMin), offer.amountMax) : 0;
   const selected = compare.has(offer.id);
+  const ctaLabel =
+    offer.type === "mfo" ? "Получить деньги" : offer.type === "service" ? "Перейти на сайт" : "Оформить карту";
+
+  const rows =
+    offer.type === "mfo"
+      ? [
+          { k: "Сумма", v: `до ${rub(offer.amountMax)}` },
+          { k: "Срок", v: `${offer.termMin}–${offer.termMax} дн.` },
+          { k: "Ставка", v: `${percent(offer.rateDayMin)}–${percent(offer.rateDayMax)} в день` },
+          { k: "ПСК", v: pskText(offer) },
+        ]
+      : metrics.map((m) => ({ k: m.label, v: m.value }));
 
   return (
     <article
-      className={`card group relative flex flex-col p-4 transition-shadow duration-200 hover:shadow-[0_16px_40px_-16px_rgba(12,18,32,0.18)] sm:p-5 ${
+      className={`card group relative flex flex-col p-4 transition-shadow duration-200 hover:shadow-[0_16px_40px_-16px_rgba(12,18,32,0.18)] ${
         selected ? "ring-2 ring-accent/40" : ""
       }`}
       aria-label={offer.name}
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-center gap-3">
         <span
-          className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-line bg-white"
+          className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-line bg-white"
           aria-hidden="true"
         >
           {offer.logoUrl ? (
@@ -56,95 +66,35 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
             <img src={offer.logoUrl} alt="" className="h-full w-full object-contain p-1" loading="lazy" />
           ) : (
             <span
-              className="flex h-full w-full items-center justify-center text-[15px] font-extrabold text-white"
+              className="flex h-full w-full items-center justify-center text-[14px] font-extrabold text-white"
               style={{ backgroundColor: offer.logoColor }}
             >
               {offer.logoText}
             </span>
           )}
         </span>
+
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[17px] font-bold leading-tight text-ink">{offer.name}</h3>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted">
+          <h3 className="truncate text-[16px] font-bold leading-tight text-ink">{offer.name}</h3>
+          <div className="mt-0.5 flex items-center gap-1.5 text-[12px] text-muted">
             {offer.rating !== null ? (
-              <span className="inline-flex items-center gap-1">
-                <Star size={13} className="fill-[#F59E0B] text-[#F59E0B]" aria-hidden="true" />
+              <>
+                <Star size={12} className="fill-[#F59E0B] text-[#F59E0B]" aria-hidden="true" />
                 <span className="num font-semibold text-ink">{offer.rating.toFixed(1)}</span>
-                <span>· {reviewsWord(offer.reviewsCount)}</span>
-              </span>
+                <span className="truncate">· {reviewsWord(offer.reviewsCount)}</span>
+              </>
             ) : (
-              <span>Нет оценок</span>
+              <span>Без оценки</span>
             )}
-            <span className={`badge ${TONE[offer.approvalLevel]}`}>{approvalLabel(offer.approvalLevel)}</span>
+            {offer.approvalLevel === "high" && (
+              <span className="ml-1 inline-flex items-center gap-1 whitespace-nowrap text-success">
+                <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
+                часто одобряют
+              </span>
+            )}
           </div>
         </div>
-        {offer.firstLoanFree && (
-          <span className="badge hidden shrink-0 bg-accent-soft text-accent sm:inline-flex">
-            <Check size={12} aria-hidden="true" /> 0% на первый займ
-          </span>
-        )}
-      </div>
 
-      <dl className="mt-4 grid grid-cols-3 gap-2 border-y border-line py-3">
-        {metrics.map((m) => (
-          <div key={m.label} className="min-w-0">
-            <dd className="num whitespace-nowrap font-display text-[17px] font-extrabold leading-none tracking-tight text-ink sm:text-[21px]">
-              {m.value}
-            </dd>
-            <dt className="mt-1.5 text-[11px] leading-tight text-muted sm:text-[12px]">{m.label}</dt>
-          </div>
-        ))}
-      </dl>
-
-      {offer.type === "mfo" ? (
-        <div className="mt-3 rounded-[12px] bg-page px-3 py-2.5">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <span className="text-[12px] text-muted">
-              Переплата за {term} дн.{offer.firstLoanFree && isFirstLoan ? " (первый займ)" : ""}
-            </span>
-            <span className="num text-[16px] font-bold text-ink">
-              {over === 0 ? "0 ₽" : rub(over)}
-            </span>
-          </div>
-          <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <span className="text-[12px] text-muted">Вы вернёте</span>
-            <span className="num text-[15px] font-semibold text-ink">{rub(total)}</span>
-          </div>
-          <p className="mt-1 text-[11px] leading-snug text-muted">
-            Расчёт для {rub(loanAmount)} на {term} дн.· {pskText(offer)} ПСК
-          </p>
-        </div>
-      ) : (
-        <div className="mt-3 rounded-[12px] bg-page px-3 py-2.5">
-          <p className="text-[13px] font-semibold text-ink">{offer.highlights[0]}</p>
-          <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-muted">{offer.tagline}</p>
-        </div>
-      )}
-
-      <p className="mt-3 text-[13px] leading-snug text-muted">
-        {offer.requirements.ageMin}+, паспорт РФ
-        {offer.requirements.docs.some((d) => d.includes("карта")) ? ", карта на ваше имя" : ""}
-        {offer.type === "mfo" ? `, ${offer.requirements.creditHistory.toLowerCase()}` : ""}
-      </p>
-
-      <div className="mt-4 flex items-stretch gap-2">
-        <a
-          href={`/go/${offer.id}`}
-          target="_blank"
-          rel="nofollow sponsored noopener noreferrer"
-          onClick={() => track("offer_click", { id: offer.id, place: "card", amount: loanAmount || 0, term })}
-          className="btn btn-primary flex-1 px-3 text-[15px]"
-        >
-          {offer.type === "mfo" ? "Получить деньги" : offer.type === "service" ? "Перейти" : "Оформить карту"}
-          <ArrowRight size={16} aria-hidden="true" />
-        </a>
-        <Link
-          href={`/offer/${offer.slug}`}
-          className="btn btn-secondary btn-sm hidden px-4 sm:inline-flex"
-          onClick={() => track("offer_details", { id: offer.id })}
-        >
-          Подробнее
-        </Link>
         <button
           type="button"
           onClick={() => {
@@ -154,26 +104,66 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
           aria-pressed={selected}
           aria-label={selected ? `Убрать ${offer.name} из сравнения` : `Сравнить ${offer.name}`}
           title={selected ? "Убрать из сравнения" : "Добавить к сравнению"}
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border transition-colors ${
-            selected ? "border-accent bg-accent-soft text-accent" : "border-line text-muted hover:border-[#c9cfe0] hover:text-ink"
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border transition-colors ${
+            selected
+              ? "border-accent bg-accent-soft text-accent"
+              : "border-transparent text-[#b6bdcc] hover:border-line hover:text-ink"
           }`}
         >
-          <Columns3 size={18} aria-hidden="true" />
+          <Columns3 size={16} aria-hidden="true" />
         </button>
       </div>
 
+      {offer.firstLoanFree && (
+        <p className="mt-2.5 inline-flex w-fit items-center gap-1 rounded-[8px] bg-success-soft px-2 py-1 text-[12px] font-semibold text-success">
+          <Check size={12} aria-hidden="true" /> 0% на первый займ
+        </p>
+      )}
+
+      <dl className="mt-2.5">
+        {rows.map((r) => (
+          <div key={r.k} className="flex items-baseline justify-between gap-3 border-b border-line/70 py-[7px]">
+            <dt className="text-[13px] text-muted">{r.k}</dt>
+            <dd className="num text-[14px] font-semibold text-ink">{r.v}</dd>
+          </div>
+        ))}
+        {offer.type === "mfo" && (
+          <div className="flex items-baseline justify-between gap-3 py-[7px]">
+            <dt className="text-[13px] text-muted">
+              Переплата за {term} {pluralDays(term)}
+              {offer.firstLoanFree && isFirstLoan ? ", первый займ" : ""}
+            </dt>
+            <dd className={`num text-[18px] font-extrabold ${over === 0 ? "text-success" : "text-ink"}`}>
+              {over === 0 ? "0 ₽" : rub(over)}
+            </dd>
+          </div>
+        )}
+      </dl>
+
+      <a
+        href={`/go/${offer.id}`}
+        target="_blank"
+        rel="nofollow sponsored noopener noreferrer"
+        onClick={() => track("offer_click", { id: offer.id, place: "card", amount: offer.amountMax || 0, term })}
+        className="btn btn-primary mt-auto w-full text-[15px]"
+      >
+        {ctaLabel}
+        <ArrowRight size={16} aria-hidden="true" />
+      </a>
+
       <Link
         href={`/offer/${offer.slug}`}
-        className="mt-2 text-center text-[13px] font-medium text-accent sm:hidden"
+        onClick={() => track("offer_details", { id: offer.id })}
+        className="mt-2 inline-flex items-center justify-center gap-1 text-[12px] font-medium text-muted transition-colors hover:text-ink"
       >
         Подробнее об условиях
       </Link>
 
-      <p className="mt-3 text-[12px] leading-snug text-[#5B6478]">
+      <p className="mt-2.5 text-[12px] leading-snug text-[#5B6478]">
         Реклама. {offer.legalName}
         {offer.inn ? `, ИНН ${offer.inn}` : ""}
-        {offer.regNumber ? `, реестр Банка России ${offer.regNumber}` : ", реестр ЦБ — на сайте кредитора"}.
-        Решение принимает кредитор, одобрение не гарантировано.
+        {offer.regNumber ? `, ${offer.regNumber}` : ""}. Решение принимает кредитор, одобрение не
+        гарантировано.
       </p>
 
       {!compact && (
