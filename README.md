@@ -103,3 +103,34 @@ scripts/fetch-fonts.py            скрипт обновления шрифто
 3. Отзывы на `/otzyvy` — реальные, с проверкой факта оформления.
 4. Реквизиты оператора в `politika` и `soglasie` (ИП/ООО, адрес, e-mail для запросов).
 5. `metadataBase` и домен в `sitemap.ts`/`robots.ts` при смене адреса.
+
+## Админка
+
+- Вход: `/admin` → пароль из переменной окружения `ADMIN_PASSWORD`.
+- Разделы: «Обзор» (счётчики и переходы по офферам), «Предложения» (создание, правка,
+  публикация/черновик, удаление), «Статьи» (полный редактор HTML-текста).
+- Данные лежат в `storage/db.json` на сервере (в git не попадают). При первом запуске файл
+  создаётся автоматически из `data/offers.ts` и `data/articles.ts`.
+- Правки применяются сразу: страницы рендерятся на сервере при каждом запросе
+  (`export const dynamic = "force-dynamic"` в корневом layout), пересборка не нужна.
+- Переходы на партнёров идут через `/go/<id>` — редирект с записью статистики, ссылки
+  помечены `rel="nofollow sponsored noopener"`.
+- Сессия — подписанная HMAC-cookie на 7 дней; `ADMIN_SECRET` задаёт ключ подписи.
+- Публичный сайт и админка исключены из индексации (`robots` + `noindex` в метаданных админки).
+
+## Деплой
+
+Сервер: Beget VPS `84.54.30.126` (Ubuntu 26.04), приложение в `/opt/finvery`, процесс
+управляется PM2 (`pm2 status`, `pm2 logs finvery`), перед ним nginx с проксированием на порт 3000.
+
+Автодеплой: `.github/workflows/deploy.yml` — при пуше в `main` GitHub Actions по SSH
+синхронизирует файлы в `/opt/finvery`, выполняет `npm ci && npm run build` и
+`pm2 restart finvery`. Секреты репозитория: `SSH_HOST`, `SSH_USER`, `SSH_KEY`.
+
+Ручной деплой с локальной машины: `node scripts/deploy/deploy.mjs` (нужен `SSH_PASS`).
+
+Переменные окружения на сервере — `/opt/finvery/.env.production`:
+`ADMIN_PASSWORD`, `ADMIN_SECRET`, `DATA_DIR`, `PORT`. Файл в git не хранится и CI его не трогает.
+
+DNS: A-запись `finvery.ru` и `www` должна указывать на `84.54.30.126`. После переключения
+DNS включить HTTPS: `certbot --nginx -d finvery.ru -d www.finvery.ru --redirect`.

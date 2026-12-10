@@ -35,7 +35,7 @@ export default function AdminDashboard() {
           { label: "Средняя оценка", value: (
             offers.filter((o) => o.rating !== null).reduce((s, o) => s + (o.rating ?? 0), 0) /
             Math.max(1, offers.filter((o) => o.rating !== null).length)
-          ).toFixed(1), hint: "по карточкам" },
+          ).toFixed(1).replace(".", ","), hint: "по карточкам" },
           { label: "Черновиков", value: offers.length - published, hint: "не видны на сайте" },
         ].map((card) => (
           <div key={card.label} className="card p-4">
