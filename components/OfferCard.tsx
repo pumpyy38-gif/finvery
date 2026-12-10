@@ -159,7 +159,9 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
       </Link>
 
       <p className="mt-3 text-[12px] leading-snug text-[#5B6478]">
-        Реклама. {offer.legalName}, ИНН {offer.inn}, реестр Банка России {offer.regNumber}.
+        Реклама. {offer.legalName}
+        {offer.inn ? `, ИНН ${offer.inn}` : ""}
+        {offer.regNumber ? `, реестр Банка России ${offer.regNumber}` : ", реестр ЦБ — на сайте кредитора"}.
         Решение принимает кредитор, одобрение не гарантировано.
       </p>
 

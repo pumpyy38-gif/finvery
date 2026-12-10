@@ -15,3 +15,4 @@ scripts/deploy/deploy_key
 scripts/deploy/deploy_key.pub
 scripts/deploy/.env.production.local
 scripts/deploy/nginx-finvery.conf
+*.token

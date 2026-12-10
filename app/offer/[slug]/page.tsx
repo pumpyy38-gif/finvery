@@ -214,8 +214,8 @@ export default async function OfferPage({ params }: { params: Promise<Params> })
                       { k: "Возраст", v: `${offer.requirements.ageMin}–${offer.requirements.ageMax} лет` },
                       { k: "Документы", v: offer.requirements.docs.join(", ") },
                       { k: "Кредитная история", v: offer.requirements.creditHistory },
-                      { k: "Реестр Банка России", v: offer.regNumber },
-                      { k: "ИНН", v: offer.inn },
+                      ...(offer.regNumber ? [{ k: "Реестр Банка России", v: offer.regNumber }] : []),
+                      ...(offer.inn ? [{ k: "ИНН", v: offer.inn }] : []),
                       { k: "Данные обновлены", v: updatedText(offer.updatedAt) },
                     ].map((row) => (
                       <tr key={row.k}>
