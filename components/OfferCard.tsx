@@ -48,12 +48,12 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
     >
       <div className="flex items-start gap-3">
         <span
-          className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-line bg-white"
+          className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-line bg-white"
           aria-hidden="true"
         >
           {offer.logoUrl ? (
             /* eslint-disable-next-line @next/next/no-img-element */
-            <img src={offer.logoUrl} alt="" className="h-full w-full object-contain p-[3px]" loading="lazy" />
+            <img src={offer.logoUrl} alt="" className="h-full w-full object-contain p-1" loading="lazy" />
           ) : (
             <span
               className="flex h-full w-full items-center justify-center text-[15px] font-extrabold text-white"
