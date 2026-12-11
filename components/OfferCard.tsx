@@ -36,6 +36,7 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
   const metrics = getMetrics(offer);
   const over = offer.type === "mfo" ? overpayment(offer, amount, term, isFirstLoan) : 0;
   const selected = compare.has(offer.id);
+  const erid = /[?&]erid=([^&]+)/.exec(offer.offerUrl)?.[1] ?? "";
   const ctaLabel =
     offer.type === "mfo"
       ? "Получить деньги"
@@ -193,9 +194,16 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
             {offer.inn ? `, ИНН ${offer.inn}` : ""}
             {offer.regNumber ? `, ${offer.regNumber}` : ""}. Решение принимает кредитор, одобрение не
             гарантировано.
+            {erid ? ` erid: ${erid}.` : ""}
           </>
         )}
       </p>
+
+      {(offer.type === "mfo" || offer.type === "loan" || offer.type === "credit") && (
+        <p className="mt-1 text-[12px] font-medium leading-snug text-ink">
+          Оценивайте свои финансовые возможности и риски.
+        </p>
+      )}
 
       {!compact && (
         <span className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-transparent via-accent/20 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
