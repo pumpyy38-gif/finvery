@@ -1,8 +1,7 @@
-"use client";
-
 import Link from "next/link";
-import { Star, Columns3, Check, ArrowRight, Clock } from "lucide-react";
+import { Star, Check, ArrowRight, Clock } from "lucide-react";
 import type { Offer } from "@/lib/types";
+import { CompareButton } from "./CompareButton";
 import {
   getMetrics,
   number,
@@ -12,8 +11,6 @@ import {
   rub,
   reviewsWord,
 } from "@/lib/format";
-import { useCompare } from "@/lib/use-compare";
-import { track } from "@/lib/track";
 
 type Props = {
   offer: Offer;
@@ -32,10 +29,8 @@ function pluralDays(n: number) {
 }
 
 export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = false }: Props) {
-  const compare = useCompare();
   const metrics = getMetrics(offer);
   const over = offer.type === "mfo" ? overpayment(offer, amount, term, isFirstLoan) : 0;
-  const selected = compare.has(offer.id);
   const erid = /[?&]erid=([^&]+)/.exec(offer.offerUrl)?.[1] ?? "";
   const ctaLabel =
     offer.type === "mfo"
@@ -67,9 +62,7 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
 
   return (
     <article
-      className={`card group relative flex h-full min-w-0 flex-col p-4 transition-shadow duration-200 hover:shadow-[0_16px_40px_-16px_rgba(12,18,32,0.18)] ${
-        selected ? "ring-2 ring-accent/40" : ""
-      }`}
+      className="card group relative flex h-full min-w-0 flex-col p-4 transition-shadow duration-200 hover:shadow-[0_16px_40px_-16px_rgba(12,18,32,0.18)]"
       aria-label={offer.name}
     >
       <div className="flex items-center gap-3">
@@ -121,23 +114,7 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            compare.toggle(offer.id);
-            track("compare_toggle", { id: offer.id });
-          }}
-          aria-pressed={selected}
-          aria-label={selected ? `Убрать ${offer.name} из сравнения` : `Сравнить ${offer.name}`}
-          title={selected ? "Убрать из сравнения" : "Добавить к сравнению"}
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border transition-colors ${
-            selected
-              ? "border-accent bg-accent-soft text-accent"
-              : "border-transparent text-[#b6bdcc] hover:border-line hover:text-ink"
-          }`}
-        >
-          <Columns3 size={16} aria-hidden="true" />
-        </button>
+        <CompareButton id={offer.id} name={offer.name} />
       </div>
 
       <div className="mt-2.5 flex h-6 items-center">
@@ -177,7 +154,6 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
         href={`/go/${offer.id}`}
         target="_blank"
         rel="nofollow sponsored noopener noreferrer"
-        onClick={() => track("offer_click", { id: offer.id, place: "card", amount: offer.amountMax || 0, term })}
         className="btn btn-primary mt-auto w-full text-[15px]"
       >
         {ctaLabel}
@@ -186,7 +162,6 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
 
       <Link
         href={`/offer/${offer.slug}`}
-        onClick={() => track("offer_details", { id: offer.id })}
         className="mt-2 inline-flex items-center justify-center gap-1 text-[12px] font-medium text-muted transition-colors hover:text-ink"
       >
         Подробнее об условиях
