@@ -96,7 +96,7 @@ export function CatalogView({ initial, title }: Props) {
 
   return (
     <div className="relative">
-      <div className="grid gap-5 lg:grid-cols-[280px_1fr] lg:gap-6">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[280px_1fr] lg:gap-6">
         <div>
           <button
             type="button"
@@ -326,7 +326,7 @@ export function CatalogView({ initial, title }: Props) {
           )}
 
           {results.length > 0 ? (
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {results.map((offer) => (
                 <OfferCard
                   key={offer.id}

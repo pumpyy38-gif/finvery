@@ -75,7 +75,7 @@ export function ArticleForm({ initial, isNew }: { initial: Article; isNew: boole
       {error && <p className="mt-3 rounded-[12px] bg-warn-soft px-3 py-2 text-[13px] text-warn">{error}</p>}
 
       <div className="card mt-4 p-4">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="block sm:col-span-2">
             <span className="text-[12px] font-medium text-ink">Заголовок</span>
             <input className={input} value={a.title} onChange={(e) => setA({ ...a, title: e.target.value })} />

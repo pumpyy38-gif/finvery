@@ -480,7 +480,7 @@ function Results({
           </div>
         </div>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="rounded-[14px] bg-success-soft p-3">
             <p className="text-[12px] font-bold uppercase tracking-wide text-success">Помогает</p>
             <ul className="mt-1.5 space-y-1">

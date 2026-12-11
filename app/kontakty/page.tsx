@@ -25,7 +25,7 @@ export default function ContactsPage() {
       </div>
 
       <div className="container-fv py-6">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="card p-5">
             <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-accent-soft text-accent">
               <Mail size={18} aria-hidden="true" />

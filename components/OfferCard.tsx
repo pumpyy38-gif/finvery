@@ -67,7 +67,7 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
 
   return (
     <article
-      className={`card group relative flex flex-col p-4 transition-shadow duration-200 hover:shadow-[0_16px_40px_-16px_rgba(12,18,32,0.18)] ${
+      className={`card group relative flex min-w-0 flex-col p-4 transition-shadow duration-200 hover:shadow-[0_16px_40px_-16px_rgba(12,18,32,0.18)] ${
         selected ? "ring-2 ring-accent/40" : ""
       }`}
       aria-label={offer.name}

@@ -54,7 +54,7 @@ export default function CreditsPage() {
 
       <div className="container-fv py-6">
         <p className="text-[12px] font-medium uppercase tracking-wide text-muted">Реклама · партнёрские предложения</p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {loans.map((offer) => (
             <OfferCard key={offer.id} offer={offer} amount={0} term={0} />
           ))}

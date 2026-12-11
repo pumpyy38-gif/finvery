@@ -186,7 +186,7 @@ export default function HomePage() {
           Реклама · партнёрские предложения
         </p>
 
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
           {TOP_OFFERS.map((offer) => (
             <OfferCard key={offer.id} offer={offer} amount={15000} term={21} isFirstLoan />
           ))}
@@ -230,7 +230,7 @@ export default function HomePage() {
 
       <section className="container-fv py-12 md:py-16">
         <h2 className="text-[26px] sm:text-[32px]">Что можно сравнить</h2>
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {CATALOG.map((item) => (
             <Link
               key={item.href}
