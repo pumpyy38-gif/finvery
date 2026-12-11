@@ -21,6 +21,8 @@ type Props = {
   term: number;
   isFirstLoan?: boolean;
   compact?: boolean;
+  /** Золотая метка «Автоматическое одобрение» для топ-3 */
+  featured?: boolean;
 };
 
 function pluralDays(n: number) {
@@ -31,7 +33,7 @@ function pluralDays(n: number) {
   return "дней";
 }
 
-export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = false }: Props) {
+export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = false, featured = false }: Props) {
   const compare = useCompare();
   const metrics = getMetrics(offer);
   const over = offer.type === "mfo" ? overpayment(offer, amount, term, isFirstLoan) : 0;
@@ -68,10 +70,15 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
   return (
     <article
       className={`card group relative flex min-w-0 flex-col p-4 transition-shadow duration-200 hover:shadow-[0_16px_40px_-16px_rgba(12,18,32,0.18)] ${
-        selected ? "ring-2 ring-accent/40" : ""
-      }`}
+        featured ? "mt-2 border-[#E8C97A]/70 pt-7 shadow-[0_10px_30px_-18px_rgba(180,140,30,0.55)]" : ""
+      } ${selected ? "ring-2 ring-accent/40" : ""}`}
       aria-label={offer.name}
     >
+      {featured && (
+        <span className="gold-badge absolute inset-x-3 -top-3 z-10 flex h-6 items-center justify-center rounded-full text-[10px] font-extrabold uppercase tracking-[0.06em]">
+          Автоматическое одобрение
+        </span>
+      )}
       <div className="flex items-center gap-3">
         <span
           className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-line bg-white"
@@ -171,7 +178,7 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
         target="_blank"
         rel="nofollow sponsored noopener noreferrer"
         onClick={() => track("offer_click", { id: offer.id, place: "card", amount: offer.amountMax || 0, term })}
-        className="btn btn-primary mt-auto w-full text-[15px]"
+        className="btn btn-cta mt-auto w-full text-[15px]"
       >
         {ctaLabel}
         <ArrowRight size={16} aria-hidden="true" />

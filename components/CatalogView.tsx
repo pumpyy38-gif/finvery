@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { SlidersHorizontal, X, RotateCcw, SearchX, ChevronDown } from "lucide-react";
+import { SlidersHorizontal, X, RotateCcw, SearchX, ChevronDown, Lightbulb, ArrowUpDown } from "lucide-react";
 import { OfferCard } from "./OfferCard";
 import type { GettingMethod } from "@/lib/types";
 import {
@@ -12,6 +12,7 @@ import {
   filterOffers,
   type CatalogFilters,
 } from "@/lib/filter";
+import { orderFeatured } from "@/lib/featured";
 import { SORT_OPTIONS, number, type SortValue } from "@/lib/format";
 import { useOffers } from "@/components/OffersProvider";
 import { CompareBar } from "./CompareBar";
@@ -20,6 +21,8 @@ import { track } from "@/lib/track";
 type Props = {
   initial?: Partial<CatalogFilters> & { isFirstLoan?: boolean };
   title?: string;
+  /** Подсказка над списком (например, про несколько заявок) */
+  notice?: string;
 };
 
 const CREDIT_OPTIONS = [
@@ -36,7 +39,10 @@ const METHOD_OPTIONS: { value: GettingMethod | "any"; label: string }[] = [
   { value: "cash", label: "Наличными" },
 ];
 
-export function CatalogView({ initial, title }: Props) {
+const selectClass =
+  "mt-1.5 h-11 w-full appearance-none rounded-[12px] border border-line bg-white px-3 text-[14px] font-medium text-ink outline-none transition-colors focus:border-accent";
+
+export function CatalogView({ initial, title, notice }: Props) {
   const offers = useOffers();
   const init = initial ?? {};
   const offersCount = offers.filter((o) => o.type === "mfo").length;
@@ -45,9 +51,8 @@ export function CatalogView({ initial, title }: Props) {
     ...init,
     tags: init.tags ?? [],
   }));
+  const [panelOpen, setPanelOpen] = useState(false);
 
-  // параметры из адреса (?amount=15000&term=21&method=card) читаем после монтирования,
-  // чтобы страница не зависела от Suspense и всегда рендерилась на сервере
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
     const amount = Number(sp.get("amount"));
@@ -63,9 +68,22 @@ export function CatalogView({ initial, title }: Props) {
       method: nextMethod ?? prev.method,
     }));
   }, []);
-  const [panelOpen, setPanelOpen] = useState(false);
 
-  const results = useMemo(() => filterOffers(offers, filters), [offers, filters]);
+  // блокируем прокрутку страницы, пока открыта шторка фильтров
+  useEffect(() => {
+    if (!panelOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [panelOpen]);
+
+  const results = useMemo(() => {
+    const filtered = filterOffers(offers, filters);
+    return filters.sort === "approval" ? orderFeatured(filtered) : filtered;
+  }, [offers, filters]);
+
   const isDirty =
     filters.tags.length > 0 ||
     filters.method !== "any" ||
@@ -74,6 +92,14 @@ export function CatalogView({ initial, title }: Props) {
     filters.sort !== "approval" ||
     filters.amount !== DEFAULT_FILTERS.amount ||
     filters.term !== DEFAULT_FILTERS.term;
+
+  const activeCount =
+    filters.tags.length +
+    (filters.method !== "any" ? 1 : 0) +
+    (filters.credit !== "any" ? 1 : 0) +
+    (filters.onlyRegistry ? 1 : 0) +
+    (filters.amount !== DEFAULT_FILTERS.amount ? 1 : 0) +
+    (filters.term !== DEFAULT_FILTERS.term ? 1 : 0);
 
   function update(patch: Partial<CatalogFilters>) {
     setFilters((prev) => ({ ...prev, ...patch }));
@@ -94,190 +120,184 @@ export function CatalogView({ initial, title }: Props) {
 
   const sortLabel = SORT_OPTIONS.find((o) => o.value === filters.sort)?.label;
 
+  const filterBody = (
+    <>
+      <div className="flex items-center justify-between">
+        <h2 className="text-[15px] font-bold">Параметры займа</h2>
+        <button
+          type="button"
+          onClick={reset}
+          className="inline-flex items-center gap-1 text-[12px] font-semibold text-accent hover:underline disabled:opacity-40"
+          disabled={!isDirty}
+        >
+          <RotateCcw size={12} aria-hidden="true" />
+          Сбросить
+        </button>
+      </div>
+
+      <div className="mt-4 rounded-[14px] bg-page px-3 py-3">
+        <div className="flex items-baseline justify-between">
+          <label htmlFor="f-amount" className="text-[13px] font-medium text-ink">
+            Сумма
+          </label>
+          <output htmlFor="f-amount" className="num text-[15px] font-extrabold text-ink">
+            {number(filters.amount)} ₽
+          </output>
+        </div>
+        <input
+          id="f-amount"
+          type="range"
+          min={1000}
+          max={100000}
+          step={1000}
+          value={filters.amount}
+          onChange={(e) => update({ amount: Number(e.target.value) })}
+          className="mt-2.5 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-line accent-accent"
+          style={{
+            background: `linear-gradient(to right, #4F46E5 ${((filters.amount - 1000) / 99000) * 100}%, #E7EAF2 ${((filters.amount - 1000) / 99000) * 100}%)`,
+          }}
+        />
+        <div className="mt-1 flex justify-between text-[11px] text-muted">
+          <span>1 000 ₽</span>
+          <span>100 000 ₽</span>
+        </div>
+      </div>
+
+      <div className="mt-3 rounded-[14px] bg-page px-3 py-3">
+        <div className="flex items-baseline justify-between">
+          <label htmlFor="f-term" className="text-[13px] font-medium text-ink">
+            Срок
+          </label>
+          <output htmlFor="f-term" className="num text-[15px] font-extrabold text-ink">
+            {filters.term} дн.
+          </output>
+        </div>
+        <input
+          id="f-term"
+          type="range"
+          min={5}
+          max={365}
+          step={1}
+          value={filters.term}
+          onChange={(e) => update({ term: Number(e.target.value) })}
+          className="mt-2.5 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-line accent-accent"
+          style={{
+            background: `linear-gradient(to right, #4F46E5 ${((filters.term - 5) / 360) * 100}%, #E7EAF2 ${((filters.term - 5) / 360) * 100}%)`,
+          }}
+        />
+        <div className="mt-1 flex justify-between text-[11px] text-muted">
+          <span>5 дней</span>
+          <span>365 дней</span>
+        </div>
+      </div>
+
+      <div className="mt-3">
+        <label htmlFor="f-method" className="text-[12px] font-semibold uppercase tracking-wide text-muted">
+          Как получить
+        </label>
+        <select
+          id="f-method"
+          value={filters.method}
+          onChange={(e) => update({ method: e.target.value as GettingMethod | "any" })}
+          className={selectClass}
+        >
+          {METHOD_OPTIONS.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <div>
+          <label htmlFor="f-age" className="text-[12px] font-semibold uppercase tracking-wide text-muted">
+            Возраст
+          </label>
+          <select
+            id="f-age"
+            value={filters.age}
+            onChange={(e) => update({ age: Number(e.target.value) })}
+            className={selectClass}
+          >
+            {[21, 25, 30, 35, 45, 55, 65].map((age) => (
+              <option key={age} value={age}>
+                {age} лет
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="f-credit" className="text-[12px] font-semibold uppercase tracking-wide text-muted">
+            История
+          </label>
+          <select
+            id="f-credit"
+            value={filters.credit}
+            onChange={(e) => update({ credit: e.target.value as CatalogFilters["credit"] })}
+            className={selectClass}
+          >
+            {CREDIT_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <label className="mt-4 flex cursor-pointer items-center justify-between gap-2 rounded-[12px] border border-line px-3 py-2.5 text-[13px] font-medium text-ink">
+        Только реестр ЦБ
+        <input
+          type="checkbox"
+          checked={filters.onlyRegistry}
+          onChange={(e) => update({ onlyRegistry: e.target.checked })}
+          className="h-[18px] w-[18px] cursor-pointer rounded accent-accent"
+        />
+      </label>
+
+      <p className="mt-3 border-t border-line pt-3 text-[11px] leading-snug text-muted">
+        Все {offersCount} компаний в базе есть в реестре Банка России. Решение принимает кредитор.
+      </p>
+    </>
+  );
+
   return (
     <div className="relative">
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[280px_1fr] lg:gap-6">
-        <div>
-          <button
-            type="button"
-            onClick={() => setPanelOpen((v) => !v)}
-            aria-expanded={panelOpen}
-            className="btn btn-secondary btn-sm w-full justify-between lg:hidden"
-          >
-            <span className="inline-flex items-center gap-2">
-              <SlidersHorizontal size={16} aria-hidden="true" />
-              Фильтры
-            </span>
-            <ChevronDown
-              size={16}
-              aria-hidden="true"
-              className={`transition-transform ${panelOpen ? "rotate-180" : ""}`}
-            />
-          </button>
-
-          <div
-            className={`${panelOpen ? "block" : "hidden"} mt-3 lg:sticky lg:top-[84px] lg:mt-0 lg:block`}
-          >
-            <div className="card p-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-[15px] font-bold">Параметры</h2>
-                <button
-                  type="button"
-                  onClick={reset}
-                  className="inline-flex items-center gap-1 text-[12px] font-semibold text-accent hover:underline"
-                >
-                  <RotateCcw size={12} aria-hidden="true" />
-                  Сбросить
-                </button>
-              </div>
-
-              <div className="mt-4">
-                <div className="flex items-baseline justify-between">
-                  <label htmlFor="f-amount" className="text-[13px] font-medium text-ink">
-                    Сумма
-                  </label>
-                  <output htmlFor="f-amount" className="num text-[14px] font-bold text-ink">
-                    {number(filters.amount)} ₽
-                  </output>
-                </div>
-                <input
-                  id="f-amount"
-                  type="range"
-                  min={1000}
-                  max={100000}
-                  step={1000}
-                  value={filters.amount}
-                  onChange={(e) => update({ amount: Number(e.target.value) })}
-                  className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-line accent-accent"
-                  style={{
-                    background: `linear-gradient(to right, #4F46E5 ${((filters.amount - 1000) / 99000) * 100}%, #E7EAF2 ${((filters.amount - 1000) / 99000) * 100}%)`,
-                  }}
-                />
-              </div>
-
-              <div className="mt-4">
-                <div className="flex items-baseline justify-between">
-                  <label htmlFor="f-term" className="text-[13px] font-medium text-ink">
-                    Срок, дней
-                  </label>
-                  <output htmlFor="f-term" className="num text-[14px] font-bold text-ink">
-                    {filters.term}
-                  </output>
-                </div>
-                <input
-                  id="f-term"
-                  type="range"
-                  min={5}
-                  max={365}
-                  step={1}
-                  value={filters.term}
-                  onChange={(e) => update({ term: Number(e.target.value) })}
-                  className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-line accent-accent"
-                />
-              </div>
-
-              <div className="mt-4">
-                <label htmlFor="f-method" className="text-[13px] font-medium text-ink">
-                  Способ получения
-                </label>
-                <select
-                  id="f-method"
-                  value={filters.method}
-                  onChange={(e) => update({ method: e.target.value as GettingMethod | "any" })}
-                  className="mt-1.5 h-10 w-full rounded-[10px] border border-line bg-white px-2.5 text-[14px] text-ink"
-                >
-                  {METHOD_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="mt-4">
-                <label htmlFor="f-age" className="text-[13px] font-medium text-ink">
-                  Возраст
-                </label>
-                <select
-                  id="f-age"
-                  value={filters.age}
-                  onChange={(e) => update({ age: Number(e.target.value) })}
-                  className="mt-1.5 h-10 w-full rounded-[10px] border border-line bg-white px-2.5 text-[14px] text-ink"
-                >
-                  {[21, 25, 30, 35, 45, 55, 65].map((age) => (
-                    <option key={age} value={age}>
-                      {age} лет
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="mt-4">
-                <label htmlFor="f-credit" className="text-[13px] font-medium text-ink">
-                  Кредитная история
-                </label>
-                <select
-                  id="f-credit"
-                  value={filters.credit}
-                  onChange={(e) => update({ credit: e.target.value as CatalogFilters["credit"] })}
-                  className="mt-1.5 h-10 w-full rounded-[10px] border border-line bg-white px-2.5 text-[14px] text-ink"
-                >
-                  {CREDIT_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <label className="mt-4 flex cursor-pointer items-center gap-2 text-[13px] text-ink">
-                <input
-                  type="checkbox"
-                  checked={filters.onlyRegistry}
-                  onChange={(e) => update({ onlyRegistry: e.target.checked })}
-                  className="h-4 w-4 cursor-pointer rounded accent-accent"
-                />
-                Только реестр ЦБ
-              </label>
-
-              <p className="mt-3 border-t border-line pt-3 text-[11px] leading-snug text-muted">
-                Все {offersCount} компаний в базе имеют запись в реестре Банка России. Решение
-                принимает кредитор.
-              </p>
-            </div>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[288px_1fr] lg:gap-6">
+        <aside className="hidden lg:block">
+          <div className="sticky top-[84px] rounded-[20px] border border-line bg-white p-4 shadow-[0_1px_2px_rgba(12,18,32,0.04)]">
+            {filterBody}
           </div>
-        </div>
+        </aside>
 
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="scrollbar-none -mx-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-1 pb-1">
-              {ACTIVE_FILTER_TAGS.map((item) => {
-                const active = filters.tags.includes(item.tag);
-                const count = countByTag(offers, item.tag);
-                return (
-                  <button
-                    key={item.tag}
-                    type="button"
-                    className="chip"
-                    data-active={active}
-                    aria-pressed={active}
-                    onClick={() => toggleTag(item.tag)}
-                  >
-                    {item.label}
-                    <span className="chip-count num">{count}</span>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="relative ml-auto flex items-center gap-2">
-              <label htmlFor="sort" className="sr-only">
-                Сортировка
-              </label>
+          {/* мобильная панель управления */}
+          <div className="mb-3 flex items-center gap-2 lg:hidden">
+            <button
+              type="button"
+              onClick={() => setPanelOpen(true)}
+              aria-expanded={panelOpen}
+              className="btn btn-secondary h-11 flex-1 justify-between px-3 text-[14px]"
+            >
+              <span className="inline-flex items-center gap-2">
+                <SlidersHorizontal size={16} aria-hidden="true" />
+                Фильтры
+                {activeCount > 0 && (
+                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-white">
+                    {activeCount}
+                  </span>
+                )}
+              </span>
+              <ChevronDown size={16} aria-hidden="true" className="text-muted" />
+            </button>
+            <label className="relative flex h-11 w-11 items-center justify-center rounded-[12px] border border-line bg-white text-ink">
+              <ArrowUpDown size={16} aria-hidden="true" />
+              <span className="sr-only">Сортировка: {sortLabel}</span>
               <select
-                id="sort"
                 value={filters.sort}
                 onChange={(e) => update({ sort: e.target.value as SortValue })}
-                className="h-10 rounded-[10px] border border-line bg-white px-2.5 text-[13px] font-medium text-ink"
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                 aria-label={`Сортировка: ${sortLabel}`}
               >
                 {SORT_OPTIONS.map((o) => (
@@ -286,54 +306,90 @@ export function CatalogView({ initial, title }: Props) {
                   </option>
                 ))}
               </select>
-            </div>
+            </label>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[14px] text-muted" aria-live="polite">
-              Найдено <span className="num font-bold text-ink">{number(results.length)}</span> из{" "}
-              <span className="num">{offersCount}</span> предложений
-            </p>
-            {isDirty && (
-              <button
-                type="button"
-                onClick={reset}
-                className="inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:underline"
-              >
-                <X size={13} aria-hidden="true" />
-                Сбросить фильтры
-              </button>
-            )}
+          {/* быстрые фильтры */}
+          <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
+            {ACTIVE_FILTER_TAGS.map((item) => {
+              const active = filters.tags.includes(item.tag);
+              const count = countByTag(offers, item.tag);
+              return (
+                <button
+                  key={item.tag}
+                  type="button"
+                  className="chip shrink-0"
+                  data-active={active}
+                  aria-pressed={active}
+                  onClick={() => toggleTag(item.tag)}
+                >
+                  {item.label}
+                  <span className="chip-count num">{count}</span>
+                </button>
+              );
+            })}
           </div>
 
-          {filters.tags.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {filters.tags.map((tag) => {
-                const item = ACTIVE_FILTER_TAGS.find((t) => t.tag === tag);
-                return (
-                  <button
-                    key={tag}
-                    type="button"
-                    onClick={() => toggleTag(tag)}
-                    className="badge h-7 bg-accent-soft pr-2 text-accent"
-                  >
-                    {item?.label ?? tag}
-                    <X size={12} aria-hidden="true" />
-                  </button>
-                );
-              })}
+          {notice && (
+            <div className="mt-3 flex items-start gap-3 rounded-[16px] border border-[#F5D9A8] bg-[#FFF7EA] p-3.5">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FFE7BF] text-[#B25E00]">
+                <Lightbulb size={15} aria-hidden="true" />
+              </span>
+              <p className="text-[13px] leading-relaxed text-[#7A4A00]">
+                <span className="font-semibold">Совет:</span> {notice}{" "}
+                <Link href="/podbor" className="font-semibold underline">
+                  Проверить шансы
+                </Link>
+              </p>
             </div>
           )}
 
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[13px] text-muted sm:text-[14px]" aria-live="polite">
+              Найдено <span className="num font-bold text-ink">{number(results.length)}</span> из{" "}
+              <span className="num">{offersCount}</span> предложений
+            </p>
+            <div className="flex items-center gap-2">
+              {isDirty && (
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="inline-flex h-9 items-center gap-1 rounded-[10px] px-2 text-[12px] font-semibold text-accent hover:bg-accent-soft"
+                >
+                  <X size={13} aria-hidden="true" />
+                  Сбросить
+                </button>
+              )}
+              <div className="hidden lg:block">
+                <label htmlFor="sort-desktop" className="sr-only">
+                  Сортировка
+                </label>
+                <select
+                  id="sort-desktop"
+                  value={filters.sort}
+                  onChange={(e) => update({ sort: e.target.value as SortValue })}
+                  className="h-9 rounded-[10px] border border-line bg-white px-2.5 text-[13px] font-medium text-ink"
+                >
+                  {SORT_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
           {results.length > 0 ? (
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {results.map((offer) => (
+              {results.map((offer, index) => (
                 <OfferCard
                   key={offer.id}
                   offer={offer}
                   amount={filters.amount}
                   term={filters.term}
                   isFirstLoan
+                  featured={filters.sort === "approval" && index < 3}
                 />
               ))}
             </div>
@@ -344,8 +400,8 @@ export function CatalogView({ initial, title }: Props) {
               </span>
               <h2 className="mt-4 text-[19px] font-bold">Под такие параметры ничего не нашлось</h2>
               <p className="mt-2 max-w-[420px] text-[14px] leading-relaxed text-muted">
-                Попробуйте ослабить фильтры: уменьшить сумму, увеличить срок или убрать
-                требование к кредитной истории.
+                Попробуйте ослабить фильтры: уменьшить сумму, увеличить срок или убрать требование к
+                кредитной истории.
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 <button type="button" onClick={reset} className="btn btn-primary btn-sm">
@@ -363,12 +419,47 @@ export function CatalogView({ initial, title }: Props) {
           )}
 
           <p className="mt-4 text-[12px] leading-relaxed text-muted">
-            {title ? `${title}: ` : ""}цены и условия указаны по данным кредиторов на 10.12.2026.
-            Переплата рассчитана для выбранной суммы и срока по ставке из договора. Решение
-            принимает кредитор, одобрение не гарантировано.
+            {title ? `${title}: ` : ""}цены и условия указаны по данным кредиторов. Переплата рассчитана
+            для выбранной суммы и срока по ставке из договора. Решение принимает кредитор, одобрение не
+            гарантировано.
           </p>
         </div>
       </div>
+
+      {/* шторка фильтров на мобильном */}
+      {panelOpen && (
+        <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Фильтры">
+          <button
+            type="button"
+            aria-label="Закрыть фильтры"
+            onClick={() => setPanelOpen(false)}
+            className="absolute inset-0 bg-[#0C1220]/45 backdrop-blur-[2px]"
+          />
+          <div className="absolute inset-x-0 bottom-0 flex max-h-[90vh] flex-col rounded-t-[24px] bg-white shadow-[0_-20px_50px_-20px_rgba(12,18,32,0.4)]">
+            <div className="flex items-center justify-between border-b border-line px-4 py-3">
+              <h2 className="text-[16px] font-bold">Фильтры</h2>
+              <button
+                type="button"
+                onClick={() => setPanelOpen(false)}
+                aria-label="Закрыть"
+                className="flex h-9 w-9 items-center justify-center rounded-[10px] text-muted hover:bg-page hover:text-ink"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">{filterBody}</div>
+            <div className="border-t border-line p-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+              <button
+                type="button"
+                onClick={() => setPanelOpen(false)}
+                className="btn btn-cta h-12 w-full text-[15px]"
+              >
+                Показать {number(results.length)} предложений
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <CompareBar />
     </div>
