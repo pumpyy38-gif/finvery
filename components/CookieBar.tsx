@@ -71,7 +71,7 @@ export function CookieBar() {
           <button
             type="button"
             onClick={() => choose("all")}
-            className="h-9 rounded-[10px] bg-accent px-3 text-[12px] font-semibold text-white hover:bg-[#4338ca] sm:text-[13px]"
+            className="h-9 rounded-[10px] bg-ink px-3 text-[12px] font-semibold text-white hover:bg-[#1a2338] sm:text-[13px]"
           >
             Принять
           </button>
