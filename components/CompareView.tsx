@@ -8,7 +8,6 @@ import { useOffers } from "@/components/OffersProvider";
 import type { Offer } from "@/lib/types";
 import { approvalLabel, methodLabel, overpayment, percent, pskText, rub, totalReturn } from "@/lib/format";
 import { COMPARE_MAX, readCompare, writeCompare, toggleCompare } from "@/lib/compare";
-import { trackClick } from "@/lib/track";
 
 const AMOUNT = 15000;
 const TERM = 21;
@@ -233,10 +232,9 @@ export function CompareView() {
                 {selected.map((offer) => (
                   <td key={offer.id} className="px-2 py-3">
                     <a
-                      href={offer.offerUrl || `/go/${offer.id}`}
+                      href={`/go/${offer.id}`}
                       target="_blank"
                       rel="nofollow sponsored noopener noreferrer"
-                      onClick={() => trackClick(offer.id)}
                       className="btn btn-primary btn-sm w-full"
                     >
                       {offer.type === "mfo" ? "Получить" : "Оформить"}

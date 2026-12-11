@@ -19,7 +19,7 @@ import {
 import { useOffers } from "@/components/OffersProvider";
 import { number, percent, rub } from "@/lib/format";
 import { DISCLAIMER_LONG } from "@/lib/copy";
-import { track, trackClick } from "@/lib/track";
+import { track } from "@/lib/track";
 
 const KEY = "finvery:wizard";
 
@@ -551,13 +551,10 @@ function Results({
                   </p>
                 </div>
                 <a
-                  href={offer.offerUrl || `/go/${offer.id}`}
+                  href={`/go/${offer.id}`}
                   target="_blank"
                   rel="nofollow sponsored noopener noreferrer"
-                  onClick={() => {
-                    trackClick(offer.id);
-                    track("offer_click", { id: offer.id, place: "wizard" });
-                  }}
+                  onClick={() => track("offer_click", { id: offer.id, place: "wizard" })}
                   className="btn btn-primary btn-sm"
                 >
                   Перейти

@@ -13,7 +13,7 @@ import {
   reviewsWord,
 } from "@/lib/format";
 import { useCompare } from "@/lib/use-compare";
-import { track, trackClick } from "@/lib/track";
+import { track } from "@/lib/track";
 
 type Props = {
   offer: Offer;
@@ -36,6 +36,7 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
   const metrics = getMetrics(offer);
   const over = offer.type === "mfo" ? overpayment(offer, amount, term, isFirstLoan) : 0;
   const selected = compare.has(offer.id);
+  const erid = /[?&]erid=([^&]+)/.exec(offer.offerUrl)?.[1] ?? "";
   const ctaLabel =
     offer.type === "mfo"
       ? "Получить деньги"
@@ -166,13 +167,10 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
       </dl>
 
       <a
-        href={offer.offerUrl || `/go/${offer.id}`}
+        href={`/go/${offer.id}`}
         target="_blank"
         rel="nofollow sponsored noopener noreferrer"
-        onClick={() => {
-          trackClick(offer.id);
-          track("offer_click", { id: offer.id, place: "card", amount: offer.amountMax || 0, term });
-        }}
+        onClick={() => track("offer_click", { id: offer.id, place: "card", amount: offer.amountMax || 0, term })}
         className="btn btn-primary mt-auto w-full text-[15px]"
       >
         {ctaLabel}
@@ -196,15 +194,10 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
             {offer.inn ? `, ИНН ${offer.inn}` : ""}
             {offer.regNumber ? `, ${offer.regNumber}` : ""}. Решение принимает кредитор, одобрение не
             гарантировано.
+            {erid ? ` erid: ${erid}.` : ""}
           </>
         )}
       </p>
-
-      {(offer.type === "mfo" || offer.type === "loan" || offer.type === "credit") && (
-        <p className="mt-1 text-[12px] font-medium leading-snug text-ink">
-          Оценивайте свои финансовые возможности и риски.
-        </p>
-      )}
 
       {!compact && (
         <span className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-transparent via-accent/20 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
