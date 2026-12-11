@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./fonts.css";
 import { SiteShell } from "@/components/SiteShell";
+import { Metrika } from "@/components/Metrika";
 import { OffersProvider } from "@/components/OffersProvider";
 import { getOffers } from "@/lib/db";
 
@@ -91,6 +92,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
         />
+        <Metrika />
       </body>
     </html>
   );
