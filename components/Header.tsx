@@ -34,7 +34,11 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/92 backdrop-blur-md">
+    <header
+      className={`sticky top-0 border-b border-line bg-white/92 backdrop-blur-md ${
+        open ? "z-[70]" : "z-40"
+      }`}
+    >
       <div className="container-fv flex h-[68px] items-center justify-between gap-6">
         <Link href="/" aria-label="Finvery — на главную" className="shrink-0">
           <Logo />
