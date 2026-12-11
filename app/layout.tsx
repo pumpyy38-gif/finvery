@@ -16,7 +16,10 @@ export const metadata: Metadata = {
   },
   description:
     "Подберите микрозаём или карту за 60 секунд: переплата в рублях, шанс одобрения по вашему профилю и честное сравнение условий. Реестр Банка России, ПСК, маркировка рекламы.",
-  alternates: { canonical: "/" },
+  alternates: {
+    canonical: "/",
+    types: { "application/rss+xml": [{ url: "/feed.xml", title: "Finvery — статьи" }] },
+  },
   openGraph: {
     type: "website",
     locale: "ru_RU",
@@ -25,6 +28,20 @@ export const metadata: Metadata = {
     description:
       "Калькулятор переплаты, шанс одобрения и сравнение до трёх предложений. Без обещаний «100% одобрение».",
     url: "/",
+    images: [
+      {
+        url: "/brand/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Finvery — сравнение займов с расчётом переплаты",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Finvery — займы и карты без мелкого шрифта",
+    description: "Переплата в рублях, ПСК и реестр ЦБ в каждой карточке.",
+    images: ["/brand/og.png"],
   },
   robots: { index: true, follow: true },
   applicationName: "Finvery",

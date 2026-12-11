@@ -7,6 +7,13 @@ import { getArticleBySlug, getArticles } from "@/lib/db";
 
 type Params = { slug: string };
 
+const COVERS: Record<string, string> = {
+  "Безопасность": "/brand/dzen-3.png",
+  "Практика": "/brand/dzen-2.png",
+  "Как выбрать": "/brand/dzen-1.png",
+  "Кредитная история": "/brand/dzen-5.png",
+};
+
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
   const article = getArticleBySlug(slug);
@@ -22,6 +29,20 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       publishedTime: article.date,
       authors: [article.author],
       url: `/stati/${article.slug}`,
+      images: [
+        {
+          url: COVERS[article.category] ?? "/brand/og.png",
+          width: 1200,
+          height: 630,
+          alt: article.title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: article.title,
+      description: article.description,
+      images: [COVERS[article.category] ?? "/brand/og.png"],
     },
   };
 }
