@@ -87,6 +87,37 @@ export default function ZajmyPage() {
       <div className="container-fv py-6">
         <CatalogView title="Микрозаймы" />
 
+        <section className="mt-10 rounded-[20px] border border-line bg-white p-5">
+          <h2 className="text-[20px] font-extrabold">Частые запросы</h2>
+          <p className="mt-1 text-[13px] leading-relaxed text-muted">
+            Готовые подборки по сумме, сроку, ситуации и городу — с расчётом переплаты.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {[
+              { href: "/zajmy/5000", label: "Займ 5 000 ₽" },
+              { href: "/zajmy/10000", label: "Займ 10 000 ₽" },
+              { href: "/zajmy/15000", label: "Займ 15 000 ₽" },
+              { href: "/zajmy/30000", label: "Займ 30 000 ₽" },
+              { href: "/zajmy/50000", label: "Займ 50 000 ₽" },
+              { href: "/zajmy/100000", label: "Займ 100 000 ₽" },
+              { href: "/zajmy/na-7-dnej", label: "На 7 дней" },
+              { href: "/zajmy/na-14-dnej", label: "На 14 дней" },
+              { href: "/zajmy/na-30-dnej", label: "На 30 дней" },
+              { href: "/zajmy/posle-otkaza", label: "После отказа" },
+              { href: "/zajmy/bez-raboty", label: "Без работы" },
+              { href: "/zajmy/pensioneram", label: "Пенсионерам" },
+              { href: "/zajmy/studentam", label: "Студентам" },
+              { href: "/zajmy/nalichnymi", label: "Наличными" },
+              { href: "/zajmy/zajm-moskva", label: "В Москве" },
+              { href: "/zajmy/zajm-izhevsk", label: "В Ижевске" },
+            ].map((item) => (
+              <Link key={item.href} href={item.href} className="chip">
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </section>
+
         <section className="prose-fv mt-12 max-w-[820px]">
           <h2>Как мы считаем переплату</h2>
           <p>
