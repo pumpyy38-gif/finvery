@@ -257,7 +257,13 @@ export function CatalogView({ initial, title, notice }: Props) {
       </label>
 
       <p className="mt-3 border-t border-line pt-3 text-[11px] leading-snug text-muted">
-        Все {offersCount} компаний в базе есть в реестре Банка России. Решение принимает кредитор.
+        В базе {offersCount}{" "}
+        {offersCount % 10 === 1 && offersCount % 100 !== 11
+          ? "компания"
+          : [2, 3, 4].includes(offersCount % 10) && ![12, 13, 14].includes(offersCount % 100)
+            ? "компании"
+            : "компаний"}{" "}
+        — все в реестре Банка России. Решение принимает кредитор.
       </p>
     </>
   );
