@@ -35,7 +35,7 @@ export function middleware(req: NextRequest) {
   }
 
   if (pathname.startsWith("/go/")) {
-    if (limited(`go:${ip}`, 120, 60 * 1000)) {
+    if (limited(`go:${ip}`, 300, 60 * 1000)) {
       return new NextResponse("Слишком много переходов. Попробуйте через минуту.", {
         status: 429,
         headers: { "Retry-After": "60", "Content-Type": "text/plain; charset=utf-8" },
