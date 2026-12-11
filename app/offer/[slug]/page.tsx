@@ -280,7 +280,7 @@ export default async function OfferPage({ params }: { params: Promise<Params> })
 
             <section className="mt-8">
               <h2 className="text-[24px] font-extrabold sm:text-[28px]">Плюсы и на что обратить внимание</h2>
-              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="mt-3 grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="rounded-[16px] border border-line bg-white p-4">
                   <h3 className="text-[15px] font-bold text-success">Что хорошо</h3>
                   <ul className="mt-2 space-y-2">
@@ -457,7 +457,7 @@ export default async function OfferPage({ params }: { params: Promise<Params> })
               Смотреть все
             </Link>
           </div>
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-3 grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {similar.map((item) => (
               <OfferCard key={item.id} offer={item} amount={15000} term={21} isFirstLoan />
             ))}

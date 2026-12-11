@@ -54,7 +54,7 @@ export default function CreditCardsPage() {
 
       <div className="container-fv py-6">
         <p className="text-[12px] font-medium uppercase tracking-wide text-muted">Реклама · партнёрские предложения</p>
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="mt-3 grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2">
           {creditOffers.map((offer) => (
             <OfferCard key={offer.id} offer={offer} amount={0} term={0} />
           ))}

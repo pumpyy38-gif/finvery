@@ -172,7 +172,7 @@ export function OfferForm({ initial, isNew }: { initial: Offer; isNew: boolean }
       <div className="mt-4 space-y-4">
         <section className="card p-4">
           <h2 className="text-[15px] font-bold">Основное</h2>
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="mt-3 grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Название *">
               <input
                 className={inputClass}
@@ -311,7 +311,7 @@ export function OfferForm({ initial, isNew }: { initial: Offer; isNew: boolean }
             </Field>
           </div>
 
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="mt-3 grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Документы (через запятую)">
               <input className={inputClass} value={docs} onChange={(e) => setDocs(e.target.value)} />
             </Field>

@@ -371,15 +371,14 @@ export function CatalogView({ initial, title }: Props) {
           </div>
 
           {results.length > 0 ? (
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {results.map((offer, index) => (
+            <div className="mt-4 grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {results.map((offer) => (
                 <OfferCard
                   key={offer.id}
                   offer={offer}
                   amount={filters.amount}
                   term={filters.term}
                   isFirstLoan
-                  featured={filters.sort === "approval" && index < 3}
                 />
               ))}
             </div>

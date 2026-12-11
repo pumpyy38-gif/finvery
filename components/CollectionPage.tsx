@@ -71,7 +71,7 @@ export function CollectionPage({ config, items, crumbs, related }: Props) {
               <h2 className="text-[22px] font-extrabold">Подходящие карты</h2>
               <p className="text-[13px] text-muted">Найдено {items.length} предложений</p>
             </div>
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="mt-3 grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2">
               {items.map((offer) => (
                 <OfferCard key={offer.id} offer={offer} amount={0} term={0} />
               ))}

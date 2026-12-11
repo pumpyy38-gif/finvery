@@ -21,8 +21,6 @@ type Props = {
   term: number;
   isFirstLoan?: boolean;
   compact?: boolean;
-  /** Золотая метка «Автоматическое одобрение» для топ-3 */
-  featured?: boolean;
 };
 
 function pluralDays(n: number) {
@@ -33,7 +31,7 @@ function pluralDays(n: number) {
   return "дней";
 }
 
-export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = false, featured = false }: Props) {
+export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = false }: Props) {
   const compare = useCompare();
   const metrics = getMetrics(offer);
   const over = offer.type === "mfo" ? overpayment(offer, amount, term, isFirstLoan) : 0;
@@ -55,8 +53,8 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
       ? [
           { k: "Сумма", v: `до ${rub(offer.amountMax)}` },
           { k: "Срок", v: `${offer.termMin}–${offer.termMax} дн.` },
-          { k: "Ставка", v: `${percent(offer.rateDayMin)}–${percent(offer.rateDayMax)} в день` },
-          { k: "ПСК", v: pskText(offer) },
+          { k: "Ставка в день", v: `${percent(offer.rateDayMin)}–${percent(offer.rateDayMax)}` },
+          { k: "ПСК годовых", v: pskText(offer).replace(" годовых", "") },
         ]
       : offer.type === "job"
         ? [
@@ -69,7 +67,7 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
 
   return (
     <article
-      className={`card group relative flex min-w-0 flex-col p-4 transition-shadow duration-200 hover:shadow-[0_16px_40px_-16px_rgba(12,18,32,0.18)] ${
+      className={`card group relative flex h-full min-w-0 flex-col p-4 transition-shadow duration-200 hover:shadow-[0_16px_40px_-16px_rgba(12,18,32,0.18)] ${
         selected ? "ring-2 ring-accent/40" : ""
       }`}
       aria-label={offer.name}
@@ -94,7 +92,7 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
 
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-[16px] font-bold leading-tight text-ink">{offer.name}</h3>
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] text-muted">
+          <div className="mt-0.5 flex min-h-[17px] flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] text-muted">
             {offer.type === "job" ? (
               <span>Вакансия · оформление онлайн</span>
             ) : offer.rating !== null ? (
@@ -106,15 +104,10 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
             ) : (
               <span>Без оценки</span>
             )}
-            {offer.approvalLevel === "high" && offer.type !== "job" && !featured && (
+            {offer.approvalLevel === "high" && offer.type !== "job" && (
               <span className="ml-1 inline-flex items-center gap-1 whitespace-nowrap text-success">
                 <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
                 часто одобряют
-              </span>
-            )}
-            {featured && (
-              <span className="gold-badge ml-1 inline-flex h-[18px] shrink-0 items-center rounded-full px-1.5 text-[9px] font-extrabold uppercase tracking-[0.04em]">
-                Автоодобрение
               </span>
             )}
           </div>
@@ -162,9 +155,8 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
         )}
         {offer.type === "mfo" && (
           <div className="flex items-baseline justify-between gap-3 py-[7px]">
-            <dt className="min-w-0 text-[13px] leading-snug text-muted">
+            <dt className="min-w-0 whitespace-nowrap text-[13px] leading-snug text-muted">
               Переплата за {term} {pluralDays(term)}
-              {offer.firstLoanFree && isFirstLoan ? ", первый займ" : ""}
             </dt>
             <dd className={`num shrink-0 whitespace-nowrap text-[18px] font-extrabold ${over === 0 ? "text-success" : "text-ink"}`}>
               {over === 0 ? "0 ₽" : rub(over)}
@@ -192,7 +184,7 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
         Подробнее об условиях
       </Link>
 
-      <p className="mt-2.5 text-[12px] leading-snug text-[#5B6478]">
+      <p className="mt-2.5 line-clamp-3 min-h-[42px] text-[11.5px] leading-snug text-[#5B6478]">
         {offer.type === "job" ? (
           <>Реклама. Партнёрская вакансия{offer.legalName ? ` · ${offer.legalName}` : ""}. Условия и решение о трудоустройстве — у работодателя.</>
         ) : (
