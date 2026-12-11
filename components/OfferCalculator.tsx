@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import type { Offer } from "@/lib/types";
 import { number, overpayment, percent, pskText, rub, totalReturn } from "@/lib/format";
-import { track } from "@/lib/track";
+import { track, trackClick } from "@/lib/track";
 
 export function OfferCalculator({ offer }: { offer: Offer }) {
   const isMfo = offer.type === "mfo";
@@ -120,10 +120,13 @@ export function OfferCalculator({ offer }: { offer: Offer }) {
       </div>
 
       <a
-        href={`/go/${offer.id}`}
+        href={offer.offerUrl || `/go/${offer.id}`}
         target="_blank"
         rel="nofollow sponsored noopener noreferrer"
-        onClick={() => track("offer_click", { id: offer.id, place: "offer_page", amount, term })}
+        onClick={() => {
+          trackClick(offer.id);
+          track("offer_click", { id: offer.id, place: "offer_page", amount, term });
+        }}
         className="btn btn-primary mt-4 w-full"
       >
         {offer.type === "mfo" ? "Получить деньги" : offer.type === "service" ? "Перейти на сервис" : "Оформить карту"}

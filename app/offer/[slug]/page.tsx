@@ -67,7 +67,6 @@ export default async function OfferPage({ params }: { params: Promise<Params> })
   if (!offer) notFound();
 
   const metrics = getMetrics(offer);
-  const erid = /[?&]erid=([^&]+)/.exec(offer.offerUrl)?.[1] ?? "";
   const similar = getOffers()
     .filter((o) => o.type === offer.type && o.id !== offer.id)
     .slice(0, 3);
@@ -435,12 +434,6 @@ export default async function OfferPage({ params }: { params: Promise<Params> })
                   <dt className="text-[11px] uppercase tracking-wide">18+</dt>
                   <dd>Услуга доступна только совершеннолетним</dd>
                 </div>
-                {erid && (
-                  <div>
-                    <dt className="text-[11px] uppercase tracking-wide">Токен рекламы (erid)</dt>
-                    <dd className="break-all text-ink">{erid}</dd>
-                  </div>
-                )}
               </dl>
             </div>
 

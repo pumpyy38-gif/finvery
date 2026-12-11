@@ -16,3 +16,18 @@ export function track(event: string, payload: TrackPayload = {}) {
     console.info("[track]", data);
   }
 }
+
+/** Учёт клика по офферу без редиректа: ссылка ведёт сразу на сайт кредитора (с erid). */
+export function trackClick(id: string) {
+  if (typeof window === "undefined") return;
+  try {
+    const body = JSON.stringify({ id });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon("/api/click", new Blob([body], { type: "application/json" }));
+    } else {
+      void fetch("/api/click", { method: "POST", body, headers: { "Content-Type": "application/json" }, keepalive: true });
+    }
+  } catch {
+    /* статистика не должна мешать переходу */
+  }
+}
