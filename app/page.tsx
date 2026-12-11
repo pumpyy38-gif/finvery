@@ -19,6 +19,7 @@ import { Calculator } from "@/components/Calculator";
 import { OfferCard } from "@/components/OfferCard";
 import { getArticles, getOffers } from "@/lib/db";
 import { APPROVAL_RANK } from "@/lib/filter";
+import { featuredRank } from "@/lib/featured";
 import { approvedCountText } from "@/lib/copy";
 
 export const metadata: Metadata = {
@@ -100,6 +101,7 @@ export default function HomePage() {
     .filter((o) => o.type === "mfo")
     .sort(
       (a, b) =>
+        featuredRank(a) - featuredRank(b) ||
         APPROVAL_RANK[a.approvalLevel] - APPROVAL_RANK[b.approvalLevel] ||
         (b.rating ?? 0) - (a.rating ?? 0),
     )
