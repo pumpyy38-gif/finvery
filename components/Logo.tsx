@@ -5,8 +5,8 @@ export function Logo({ className = "" }: { className?: string }) {
     <Image
       src="/brand/logo.png"
       alt="Finvery"
-      width={534}
-      height={120}
+      width={529}
+      height={116}
       priority
       className={`h-[28px] w-auto sm:h-[32px] ${className}`}
     />
