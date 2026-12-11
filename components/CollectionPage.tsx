@@ -17,17 +17,6 @@ type Props = {
 };
 
 export function CollectionPage({ config, items, crumbs, related }: Props) {
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: crumbs.map((crumb, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: crumb.label,
-      ...(crumb.href ? { item: `https://finvery.ru${crumb.href === "/" ? "" : crumb.href}` } : {}),
-    })),
-  };
-
   const itemListJsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -129,7 +118,6 @@ export function CollectionPage({ config, items, crumbs, related }: Props) {
           </div>
         </section>
       </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
     </>
   );
