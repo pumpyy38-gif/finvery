@@ -94,7 +94,7 @@ export function Header() {
       {open && (
         <div
           id="mobile-menu"
-          className="fixed inset-x-0 top-[68px] bottom-0 z-50 overflow-y-auto bg-white lg:hidden"
+          className="absolute inset-x-0 top-[68px] z-50 h-[calc(100dvh-68px)] overflow-y-auto bg-white pb-28 lg:hidden"
         >
           <nav aria-label="Мобильная навигация" className="container-fv py-4">
             <ul className="flex flex-col">
