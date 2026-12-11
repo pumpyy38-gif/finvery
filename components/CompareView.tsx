@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { ArrowRight, Plus, X, Star } from "lucide-react";
 import { useOffers } from "@/components/OffersProvider";
 import type { Offer } from "@/lib/types";
@@ -83,12 +82,11 @@ const ROWS: Row[] = [
 
 export function CompareView() {
   const offers = useOffers();
-  const params = useSearchParams();
   const [ids, setIds] = useState<string[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
 
   useEffect(() => {
-    const fromUrl = (params.get("ids") ?? "")
+    const fromUrl = (new URLSearchParams(window.location.search).get("ids") ?? "")
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
@@ -97,7 +95,7 @@ export function CompareView() {
     } else {
       setIds(readCompare());
     }
-  }, [params]);
+  }, []);
 
   const selected = useMemo(
     () => ids.map((id) => offers.find((o) => o.id === id)).filter((o): o is Offer => Boolean(o)),

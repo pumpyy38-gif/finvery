@@ -1,7 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { SlidersHorizontal, X, RotateCcw, SearchX, ChevronDown } from "lucide-react";
 import { OfferCard } from "./OfferCard";
@@ -39,25 +38,31 @@ const METHOD_OPTIONS: { value: GettingMethod | "any"; label: string }[] = [
 
 export function CatalogView({ initial, title }: Props) {
   const offers = useOffers();
-  const params = useSearchParams();
   const init = initial ?? {};
   const offersCount = offers.filter((o) => o.type === "mfo").length;
-  const [filters, setFilters] = useState<CatalogFilters>(() => {
-    const amount = Number(params.get("amount"));
-    const term = Number(params.get("term"));
-    const method = params.get("method");
-    return {
-      ...DEFAULT_FILTERS,
-      ...init,
-      tags: init.tags ?? [],
-      amount: Number.isFinite(amount) && amount >= 1000 ? Math.min(amount, 100000) : init.amount ?? DEFAULT_FILTERS.amount,
-      term: Number.isFinite(term) && term >= 5 ? Math.min(term, 365) : init.term ?? DEFAULT_FILTERS.term,
-      method:
-        method === "card" || method === "sbp" || method === "account" || method === "cash"
-          ? method
-          : init.method ?? DEFAULT_FILTERS.method,
-    };
-  });
+  const [filters, setFilters] = useState<CatalogFilters>(() => ({
+    ...DEFAULT_FILTERS,
+    ...init,
+    tags: init.tags ?? [],
+  }));
+
+  // параметры из адреса (?amount=15000&term=21&method=card) читаем после монтирования,
+  // чтобы страница не зависела от Suspense и всегда рендерилась на сервере
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const amount = Number(sp.get("amount"));
+    const term = Number(sp.get("term"));
+    const method = sp.get("method");
+    const nextMethod =
+      method === "card" || method === "sbp" || method === "account" || method === "cash" ? method : null;
+    if (!Number.isFinite(amount) && !Number.isFinite(term) && !nextMethod) return;
+    setFilters((prev) => ({
+      ...prev,
+      amount: Number.isFinite(amount) && amount >= 1000 ? Math.min(amount, 100000) : prev.amount,
+      term: Number.isFinite(term) && term >= 5 ? Math.min(term, 365) : prev.term,
+      method: nextMethod ?? prev.method,
+    }));
+  }, []);
   const [panelOpen, setPanelOpen] = useState(false);
 
   const results = useMemo(() => filterOffers(offers, filters), [offers, filters]);

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CompareView } from "@/components/CompareView";
 
@@ -26,9 +25,7 @@ export default function ComparePage() {
       </div>
 
       <div className="container-fv py-6">
-        <Suspense fallback={<div className="h-[420px] animate-pulse rounded-[20px] bg-white" />}>
-          <CompareView />
-        </Suspense>
+        <CompareView />
       </div>
     </>
   );

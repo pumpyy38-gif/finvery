@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CatalogView } from "@/components/CatalogView";
@@ -86,20 +85,7 @@ export default function ZajmyPage() {
       </div>
 
       <div className="container-fv py-6">
-        <Suspense
-          fallback={
-            <div className="grid gap-5 lg:grid-cols-[280px_1fr]">
-              <div className="h-[420px] animate-pulse rounded-[20px] bg-white" />
-              <div className="grid gap-3 sm:grid-cols-2">
-                {[0, 1, 2, 3].map((i) => (
-                  <div key={i} className="h-[300px] animate-pulse rounded-[20px] bg-white" />
-                ))}
-              </div>
-            </div>
-          }
-        >
-          <CatalogView title="Микрозаймы" />
-        </Suspense>
+        <CatalogView title="Микрозаймы" />
 
         <section className="prose-fv mt-12 max-w-[820px]">
           <h2>Как мы считаем переплату</h2>
