@@ -102,8 +102,12 @@ export function typeLabel(type: OfferType): string {
       return "Дебетовая карта";
     case "credit":
       return "Кредитная карта";
+    case "loan":
+      return "Кредит наличными";
     case "service":
       return "Сервис";
+    case "job":
+      return "Вакансия";
   }
 }
 
@@ -132,6 +136,26 @@ export function getMetrics(offer: Offer): [Metric, Metric, Metric] {
       { label: "Лимит до", value: `${rubShort(offer.amountMax)}` },
       { label: "Льготный период", value: offer.cardTerms?.grace ?? "до 120 дней" },
       { label: "Ставка", value: offer.cardTerms?.rateText ?? `от ${percent(offer.pskMin)}` },
+    ];
+  }
+
+  if (offer.type === "loan") {
+    const months = offer.loanMeta?.termMonthsMax ?? Math.round(offer.termMax / 30);
+    return [
+      { label: "Сумма до", value: `${rubShort(offer.amountMax)}` },
+      { label: "Срок", value: months ? `до ${months} мес.` : "—" },
+      {
+        label: "Ставка",
+        value: offer.loanMeta?.rateAnnual ? `от ${percent(offer.loanMeta.rateAnnual)} годовых` : "по расчёту банка",
+      },
+    ];
+  }
+
+  if (offer.type === "job") {
+    return [
+      { label: "Должность", value: offer.jobMeta?.position ?? "—" },
+      { label: "Доход", value: offer.jobMeta?.income ?? "по договорённости" },
+      { label: "График", value: offer.jobMeta?.schedule ?? "гибкий" },
     ];
   }
 

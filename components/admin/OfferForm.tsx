@@ -17,7 +17,9 @@ const TYPES: { value: OfferType; label: string }[] = [
   { value: "mfo", label: "Микрозайм" },
   { value: "debit", label: "Дебетовая карта" },
   { value: "credit", label: "Кредитная карта" },
+  { value: "loan", label: "Кредит наличными" },
   { value: "service", label: "Кредитный сервис" },
+  { value: "job", label: "Вакансия (HR)" },
 ];
 
 function Field({

@@ -37,7 +37,15 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
   const over = offer.type === "mfo" ? overpayment(offer, amount, term, isFirstLoan) : 0;
   const selected = compare.has(offer.id);
   const ctaLabel =
-    offer.type === "mfo" ? "Получить деньги" : offer.type === "service" ? "Перейти на сайт" : "Оформить карту";
+    offer.type === "mfo"
+      ? "Получить деньги"
+      : offer.type === "job"
+        ? "Откликнуться"
+        : offer.type === "loan"
+          ? "Оформить кредит"
+          : offer.type === "service"
+            ? "Перейти на сайт"
+            : "Оформить карту";
 
   const rows =
     offer.type === "mfo"
@@ -47,7 +55,14 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
           { k: "Ставка", v: `${percent(offer.rateDayMin)}–${percent(offer.rateDayMax)} в день` },
           { k: "ПСК", v: pskText(offer) },
         ]
-      : metrics.map((m) => ({ k: m.label, v: m.value }));
+      : offer.type === "job"
+        ? [
+            { k: "Должность", v: offer.jobMeta?.position ?? "—" },
+            { k: "Доход", v: offer.jobMeta?.income ?? "по договорённости" },
+            { k: "График", v: offer.jobMeta?.schedule ?? "гибкий" },
+            { k: "Возраст", v: `${offer.requirements.ageMin}+` },
+          ]
+        : metrics.map((m) => ({ k: m.label, v: m.value }));
 
   return (
     <article
@@ -114,7 +129,7 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
         </button>
       </div>
 
-      {offer.firstLoanFree && (
+      {offer.firstLoanFree && offer.type === "mfo" && (
         <p className="mt-2.5 inline-flex w-fit items-center gap-1 rounded-[8px] bg-success-soft px-2 py-1 text-[12px] font-semibold text-success">
           <Check size={12} aria-hidden="true" /> 0% на первый займ
         </p>
@@ -127,6 +142,12 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
             <dd className="num shrink-0 whitespace-nowrap text-[14px] font-semibold text-ink">{r.v}</dd>
           </div>
         ))}
+        {offer.type === "loan" && (
+          <div className="flex items-baseline justify-between gap-3 border-b border-line/70 py-[7px]">
+            <dt className="min-w-0 text-[13px] leading-snug text-muted">ПСК</dt>
+            <dd className="shrink-0 whitespace-nowrap text-[14px] font-semibold text-ink">на сайте банка</dd>
+          </div>
+        )}
         {offer.type === "mfo" && (
           <div className="flex items-baseline justify-between gap-3 py-[7px]">
             <dt className="min-w-0 text-[13px] leading-snug text-muted">
@@ -160,10 +181,16 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
       </Link>
 
       <p className="mt-2.5 text-[12px] leading-snug text-[#5B6478]">
-        Реклама. {offer.legalName}
-        {offer.inn ? `, ИНН ${offer.inn}` : ""}
-        {offer.regNumber ? `, ${offer.regNumber}` : ""}. Решение принимает кредитор, одобрение не
-        гарантировано.
+        {offer.type === "job" ? (
+          <>Реклама. Партнёрская вакансия{offer.legalName ? ` · ${offer.legalName}` : ""}. Условия и решение о трудоустройстве — у работодателя.</>
+        ) : (
+          <>
+            Реклама. {offer.legalName}
+            {offer.inn ? `, ИНН ${offer.inn}` : ""}
+            {offer.regNumber ? `, ${offer.regNumber}` : ""}. Решение принимает кредитор, одобрение не
+            гарантировано.
+          </>
+        )}
       </p>
 
       {!compact && (

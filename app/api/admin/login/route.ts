@@ -6,10 +6,10 @@ export async function POST(request: Request) {
   const password = String(form?.get("password") ?? "");
 
   if (!password || !checkPassword(password)) {
-    return NextResponse.redirect(new URL("/admin/login?error=1", request.url), { status: 303 });
+    return new NextResponse(null, { status: 303, headers: { Location: "/admin/login?error=1" } });
   }
 
-  const response = NextResponse.redirect(new URL("/admin", request.url), { status: 303 });
+  const response = new NextResponse(null, { status: 303, headers: { Location: "/admin" } });
   response.cookies.set({
     name: ADMIN_COOKIE,
     value: createSessionToken(),

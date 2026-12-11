@@ -9,6 +9,7 @@ import {
   Wallet,
   CreditCard,
   Landmark,
+  Briefcase,
   ClipboardCheck,
   Clock,
   RefreshCw,
@@ -68,6 +69,20 @@ const CATALOG = [
     title: "Кредитные карты",
     text: "Льготный период до 120 дней, лимит до 300 000 ₽",
     color: "bg-warn-soft text-warn",
+  },
+  {
+    href: "/kredity",
+    icon: Landmark,
+    title: "Кредиты наличными",
+    text: "Суммы до 5 млн ₽, срок до 7 лет, ставка от 4,9%",
+    color: "bg-accent-soft text-accent",
+  },
+  {
+    href: "/rabota",
+    icon: Briefcase,
+    title: "Работа",
+    text: "Курьеры, склад, продажи — оформление онлайн",
+    color: "bg-success-soft text-success",
   },
   {
     href: "/kreditnye-servisy",
@@ -215,7 +230,7 @@ export default function HomePage() {
 
       <section className="container-fv py-12 md:py-16">
         <h2 className="text-[26px] sm:text-[32px]">Что можно сравнить</h2>
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {CATALOG.map((item) => (
             <Link
               key={item.href}

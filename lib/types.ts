@@ -1,4 +1,4 @@
-export type OfferType = "mfo" | "debit" | "credit" | "service";
+export type OfferType = "mfo" | "debit" | "credit" | "loan" | "service" | "job";
 export type GettingMethod = "card" | "sbp" | "account" | "cash";
 export type ApprovalLevel = "high" | "medium" | "low";
 
@@ -67,6 +67,20 @@ export type Offer = {
   published?: boolean;
   /** Логотип бренда (локальный файл или URL) */
   logoUrl?: string;
+  /** Кредит наличными: годовая ставка и срок в месяцах */
+  loanMeta?: {
+    rateAnnual?: number;
+    termMonthsMin?: number;
+    termMonthsMax?: number;
+  };
+  /** HR-вакансия */
+  jobMeta?: {
+    position?: string;
+    income?: string;
+    schedule?: string;
+    employment?: string;
+    city?: string;
+  };
 };
 
 export type Article = {

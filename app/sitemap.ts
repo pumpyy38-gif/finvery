@@ -11,6 +11,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: { path: string; priority: number; freq: "daily" | "weekly" | "monthly" }[] = [
     { path: "/", priority: 1, freq: "daily" },
     { path: "/zajmy", priority: 0.9, freq: "daily" },
+    { path: "/kredity", priority: 0.8, freq: "weekly" },
+    { path: "/rabota", priority: 0.7, freq: "weekly" },
     { path: "/podbor", priority: 0.8, freq: "weekly" },
     { path: "/karty/debetovye", priority: 0.8, freq: "weekly" },
     { path: "/karty/kreditnye", priority: 0.8, freq: "weekly" },

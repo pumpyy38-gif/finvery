@@ -321,7 +321,7 @@ export function CatalogView({ initial, title }: Props) {
           )}
 
           {results.length > 0 ? (
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {results.map((offer) => (
                 <OfferCard
                   key={offer.id}

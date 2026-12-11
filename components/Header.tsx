@@ -3,16 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, X, ChevronRight } from "lucide-react";
+import { Menu, X, ChevronRight, Youtube } from "lucide-react";
 import { Logo } from "./Logo";
 
 const NAV = [
   { href: "/zajmy", label: "Займы" },
+  { href: "/kredity", label: "Кредиты" },
   { href: "/karty/debetovye", label: "Дебетовые карты" },
   { href: "/karty/kreditnye", label: "Кредитные карты" },
   { href: "/kreditnye-servisy", label: "Сервисы" },
+  { href: "/rabota", label: "Работа" },
   { href: "/stati", label: "Статьи" },
 ];
+
+const YOUTUBE_URL = "https://www.youtube.com/@FinVery";
 
 export function Header() {
   const pathname = usePathname();
@@ -36,15 +40,15 @@ export function Header() {
           <Logo />
         </Link>
 
-        <nav aria-label="Основная навигация" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
+        <nav aria-label="Основная навигация" className="hidden xl:block">
+          <ul className="flex items-center gap-0.5">
             {NAV.map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className={`relative flex h-10 items-center rounded-[10px] px-3 text-[15px] font-medium transition-colors ${
+                    className={`relative flex h-10 items-center rounded-[10px] px-2.5 text-[14px] font-medium transition-colors ${
                       active ? "text-accent" : "text-ink hover:bg-page"
                     }`}
                     aria-current={active ? "page" : undefined}
@@ -61,6 +65,16 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <a
+            href={YOUTUBE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Finvery на YouTube"
+            title="Finvery на YouTube"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] text-muted transition-colors hover:bg-page hover:text-[#FF0000]"
+          >
+            <Youtube size={20} aria-hidden="true" />
+          </a>
           <Link href="/podbor" className="btn btn-secondary btn-sm hidden md:inline-flex">
             Проверить шансы
           </Link>
@@ -70,7 +84,7 @@ export function Header() {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Закрыть меню" : "Открыть меню"}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-[12px] border border-line text-ink lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-[12px] border border-line text-ink xl:hidden"
           >
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>

@@ -203,25 +203,57 @@ export default async function OfferPage({ params }: { params: Promise<Params> })
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_380px]">
           <div className="min-w-0">
-            {offer.type !== "mfo" && (
+            {offer.type !== "mfo" && offer.type !== "job" && (
               <section>
                 <h2 className="text-[24px] font-extrabold sm:text-[28px]">Об организации</h2>
                 <p className="mt-3 max-w-[720px] text-[15px] leading-relaxed text-[#222a3d]">{offer.about}</p>
               </section>
             )}
 
-            <section className={offer.type === "mfo" ? undefined : "mt-8"}>
+            <section className={offer.type === "mfo" || offer.type === "job" ? undefined : "mt-8"}>
               <h2 className="text-[24px] font-extrabold sm:text-[28px]">Условия</h2>
               <div className="mt-3 overflow-hidden rounded-[20px] border border-line bg-white">
                 <table className="w-full text-[14px]">
                   <caption className="sr-only">Условия предложения {offer.name}</caption>
                   <tbody className="divide-y divide-line">
                     {[
-                      { k: "Сумма", v: offer.type === "mfo" ? `${rub(offer.amountMin)} — ${rub(offer.amountMax)}` : offer.type === "service" ? "—" : `до ${rub(offer.amountMax)}` },
-                      { k: "Срок", v: offer.type === "mfo" ? `${offer.termMin}–${offer.termMax} дней` : offer.type === "credit" ? `льготный период ${offer.cardTerms?.grace ?? "55 дней"}` : "бессрочно" },
-                      { k: "Ставка", v: offer.type === "mfo" ? `${percent(offer.rateDayMin)}–${percent(offer.rateDayMax)} в день` : offer.cardTerms?.rateText ?? "0% годовых" },
-                      { k: "ПСК", v: pskText(offer) },
-                      { k: "Способ получения", v: offer.gettingMethods.map(methodLabel).join(", ") },
+                      {
+                        k: "Сумма",
+                        v:
+                          offer.type === "mfo"
+                            ? `${rub(offer.amountMin)} — ${rub(offer.amountMax)}`
+                            : offer.type === "service" || offer.type === "job"
+                              ? "—"
+                              : `до ${rub(offer.amountMax)}`,
+                      },
+                      {
+                        k: "Срок",
+                        v:
+                          offer.type === "mfo"
+                            ? `${offer.termMin}–${offer.termMax} дней`
+                            : offer.type === "credit"
+                              ? `льготный период ${offer.cardTerms?.grace ?? "55 дней"}`
+                              : offer.type === "loan"
+                                ? `до ${offer.loanMeta?.termMonthsMax ?? 60} месяцев`
+                                : offer.type === "job"
+                                  ? offer.jobMeta?.employment || "по договорённости"
+                                  : "бессрочно",
+                      },
+                      {
+                        k: "Ставка",
+                        v:
+                          offer.type === "mfo"
+                            ? `${percent(offer.rateDayMin)}–${percent(offer.rateDayMax)} в день`
+                            : offer.type === "loan"
+                              ? offer.loanMeta?.rateAnnual
+                                ? `от ${percent(offer.loanMeta.rateAnnual)} годовых`
+                                : "по расчёту банка"
+                              : offer.type === "job"
+                                ? offer.jobMeta?.income ?? "по договорённости"
+                                : offer.cardTerms?.rateText ?? "0% годовых",
+                      },
+                      { k: "ПСК", v: offer.type === "job" ? "—" : offer.type === "loan" ? "на сайте банка" : pskText(offer) },
+                      { k: "Способ получения", v: offer.type === "job" ? "—" : offer.gettingMethods.map(methodLabel).join(", ") },
                       { k: "Возраст", v: `${offer.requirements.ageMin}–${offer.requirements.ageMax} лет` },
                       { k: "Документы", v: offer.requirements.docs.join(", ") },
                       { k: "Кредитная история", v: offer.requirements.creditHistory },

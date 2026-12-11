@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Youtube } from "lucide-react";
 import { Logo } from "./Logo";
 
 const COLUMNS = [
@@ -7,9 +8,11 @@ const COLUMNS = [
     links: [
       { href: "/zajmy", label: "Микрозаймы" },
       { href: "/zajmy/bez-procentov", label: "Займы под 0%" },
+      { href: "/kredity", label: "Кредиты наличными" },
       { href: "/karty/debetovye", label: "Дебетовые карты" },
       { href: "/karty/kreditnye", label: "Кредитные карты" },
       { href: "/kreditnye-servisy", label: "Кредитные сервисы" },
+      { href: "/rabota", label: "Работа и подработка" },
     ],
   },
   {
@@ -56,6 +59,15 @@ export function Footer() {
               Без давления и обещаний «одобрим всем».
             </p>
             <p className="mt-4 text-[13px] font-semibold text-ink">18+</p>
+            <a
+              href="https://www.youtube.com/@FinVery"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex items-center gap-2 rounded-[10px] border border-line px-2.5 py-1.5 text-[13px] font-medium text-ink transition-colors hover:border-[#e5b3b3] hover:text-[#c00]"
+            >
+              <Youtube size={18} aria-hidden="true" />
+              Finvery на YouTube
+            </a>
             <p className="mt-2 max-w-[280px] text-[12px] leading-relaxed text-muted">
               Информация носит справочный характер и не является индивидуальной инвестиционной
               или финансовой рекомендацией.
@@ -95,7 +107,8 @@ export function Footer() {
           </p>
           <p>
             Сведения о кредиторах: организационно-правовая форма, ИНН и номер записи в реестре
-            Банка России указаны в каждой карточке предложения. Данные обновлены 10.12.2026.
+            Банка России указаны в каждой карточке предложения. Данные обновлены{" "}
+            {new Date().toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric" })}.
           </p>
         </div>
       </div>
