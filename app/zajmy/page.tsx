@@ -67,15 +67,15 @@ export default function ZajmyPage() {
       <div className="border-b border-line bg-white">
         <div className="container-fv py-5">
           <Breadcrumbs items={[{ href: "/", label: "Главная" }, { label: "Займы" }]} />
-          <h1 className="mt-3 text-[30px] leading-tight sm:text-[38px]">
+          <h1 className="mt-2 text-[26px] leading-tight sm:mt-3 sm:text-[38px]">
             Микрозаймы: сравнение {mfoOffers.length} МФО по переплате
           </h1>
-          <p className="mt-3 max-w-[760px] text-[15px] leading-relaxed text-muted sm:text-[16px]">
+          <p className="mt-2 hidden max-w-[760px] text-[15px] leading-relaxed text-muted sm:block sm:text-[16px]">
             Все компании — в реестре Банка России. Мы считаем, сколько вы вернёте, а не только
             «ставку от». Настройте сумму и срок — карточки пересчитают переплату под ваши
             параметры.
           </p>
-          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[12px] text-muted">
+          <div className="mt-3 hidden flex-wrap gap-x-6 gap-y-2 text-[12px] text-muted sm:flex">
             <span>Обновлено 10.12.2026</span>
             <span>ПСК указана в каждой карточке</span>
             <span>18+</span>

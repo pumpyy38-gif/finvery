@@ -92,7 +92,7 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
 
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-[16px] font-bold leading-tight text-ink">{offer.name}</h3>
-          <div className="mt-0.5 flex items-center gap-1.5 text-[12px] text-muted">
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] text-muted">
             {offer.type === "job" ? (
               <span>Вакансия · оформление онлайн</span>
             ) : offer.rating !== null ? (
