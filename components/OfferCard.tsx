@@ -92,7 +92,9 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-[16px] font-bold leading-tight text-ink">{offer.name}</h3>
           <div className="mt-0.5 flex items-center gap-1.5 text-[12px] text-muted">
-            {offer.rating !== null ? (
+            {offer.type === "job" ? (
+              <span>Вакансия · оформление онлайн</span>
+            ) : offer.rating !== null ? (
               <>
                 <Star size={12} className="fill-[#F59E0B] text-[#F59E0B]" aria-hidden="true" />
                 <span className="num font-semibold text-ink">{offer.rating.toFixed(1)}</span>
@@ -101,7 +103,7 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
             ) : (
               <span>Без оценки</span>
             )}
-            {offer.approvalLevel === "high" && (
+            {offer.approvalLevel === "high" && offer.type !== "job" && (
               <span className="ml-1 inline-flex items-center gap-1 whitespace-nowrap text-success">
                 <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
                 часто одобряют
@@ -129,11 +131,13 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
         </button>
       </div>
 
-      {offer.firstLoanFree && offer.type === "mfo" && (
-        <p className="mt-2.5 inline-flex w-fit items-center gap-1 rounded-[8px] bg-success-soft px-2 py-1 text-[12px] font-semibold text-success">
-          <Check size={12} aria-hidden="true" /> 0% на первый займ
-        </p>
-      )}
+      <div className="mt-2.5 flex h-6 items-center">
+        {offer.firstLoanFree && offer.type === "mfo" && (
+          <p className="inline-flex w-fit items-center gap-1 rounded-[8px] bg-success-soft px-2 py-1 text-[12px] font-semibold text-success">
+            <Check size={12} aria-hidden="true" /> 0% на первый займ
+          </p>
+        )}
+      </div>
 
       <dl className="mt-2.5">
         {rows.map((r) => (

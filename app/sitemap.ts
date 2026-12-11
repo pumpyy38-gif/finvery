@@ -24,6 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/redakciya", priority: 0.4, freq: "monthly" },
     { path: "/kontakty", priority: 0.4, freq: "monthly" },
     { path: "/politika", priority: 0.3, freq: "monthly" },
+    { path: "/pravila-rekomendaciy", priority: 0.3, freq: "monthly" },
     { path: "/cookies", priority: 0.3, freq: "monthly" },
     { path: "/soglasie", priority: 0.3, freq: "monthly" },
   ];

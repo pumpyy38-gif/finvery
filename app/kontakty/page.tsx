@@ -50,6 +50,33 @@ export default function ContactsPage() {
           </div>
         </div>
 
+        <div className="mt-4 rounded-[20px] border border-line bg-white p-5">
+          <h2 className="text-[17px] font-bold">Сведения о владельце сервиса</h2>
+          <dl className="mt-3 grid gap-x-6 gap-y-2 text-[14px] sm:grid-cols-2">
+            <div className="flex gap-2">
+              <dt className="min-w-[150px] text-muted">Сервис</dt>
+              <dd className="text-ink">finvery.ru — информационный проект</dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="min-w-[150px] text-muted">Владелец</dt>
+              <dd className="text-ink">физическое лицо (Российская Федерация)</dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="min-w-[150px] text-muted">Деятельность</dt>
+              <dd className="text-ink">информационное сравнение финансовых продуктов</dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="min-w-[150px] text-muted">Обращения</dt>
+              <dd className="text-ink">hello@finvery.ru</dd>
+            </div>
+          </dl>
+          <p className="mt-3 text-[12px] leading-relaxed text-muted">
+            Finvery не является кредитной организацией, микрофинансовой организацией или
+            работодателем: сервис не выдаёт займы, не принимает платежи и не проводит собеседования.
+            Реквизиты владельца предоставляются по письменному запросу на hello@finvery.ru.
+          </p>
+        </div>
+
         <div className="mt-4 rounded-[20px] border border-warn/30 bg-warn-soft p-5">
           <h2 className="flex items-center gap-2 text-[16px] font-bold text-warn">
             <ShieldAlert size={18} aria-hidden="true" />

@@ -42,6 +42,7 @@ const COLUMNS = [
       { href: "/redakciya", label: "Редакция" },
       { href: "/kontakty", label: "Контакты" },
       { href: "/politika", label: "Политика конфиденциальности" },
+      { href: "/pravila-rekomendaciy", label: "Правила рекомендаций" },
       { href: "/cookies", label: "Cookie" },
     ],
   },
