@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CatalogView } from "@/components/CatalogView";
+import { EditorPick } from "@/components/EditorPick";
+import { featuredRank } from "@/lib/featured";
 import { FaqList } from "@/components/FaqList";
 import { getOffers } from "@/lib/db";
 import { pskText, rub } from "@/lib/format";
@@ -49,6 +51,18 @@ const FAQ = [
 export default function ZajmyPage() {
   const offers = getOffers();
   const mfoOffers = offers.filter((o) => o.type === "mfo");
+
+  const pick = [...mfoOffers].sort((a, b) => featuredRank(a) - featuredRank(b))[0];
+  const pickReasons = pick
+    ? [
+        pick.firstLoanFree ? "Первый займ под 0% — переплата 0 ₽ при возврате в срок" : "Прозрачная ставка без скрытых комиссий",
+        pick.approvalLevel === "high" ? "Заявки одобряют чаще, чем в среднем по рынку" : "Мягкие требования к заёмщику",
+        pick.decisionMinutes
+          ? `Решение за ${pick.decisionMinutes} мин, деньги на карту или по СБП`
+          : "Заявка онлайн, деньги на карту или по СБП",
+        `Сумма до ${pick.amountMax.toLocaleString("ru-RU")} ₽, срок ${pick.termMin}–${pick.termMax} дн.`,
+      ].filter(Boolean)
+    : [];
   const itemListJsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -85,6 +99,7 @@ export default function ZajmyPage() {
       </div>
 
       <div className="container-fv py-6">
+        {pick && <EditorPick offer={pick} reasons={pickReasons} />}
         <CatalogView title="Микрозаймы" />
 
         <section className="mt-10 rounded-[20px] border border-line bg-white p-5">

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Star, Columns3, Check, ArrowRight } from "lucide-react";
+import { Star, Columns3, Check, ArrowRight, Clock } from "lucide-react";
 import type { Offer } from "@/lib/types";
 import {
   getMetrics,
@@ -110,6 +110,14 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
                 часто одобряют
               </span>
             )}
+            {offer.decisionMinutes && offer.type === "mfo" ? (
+              <span
+                className="ml-1 inline-flex items-center gap-1 whitespace-nowrap text-muted"
+                title="Время рассмотрения заявки по данным кредитора"
+              >
+                <Clock size={11} aria-hidden="true" />за {offer.decisionMinutes} мин
+              </span>
+            ) : null}
           </div>
         </div>
 

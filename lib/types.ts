@@ -35,6 +35,8 @@ export type Offer = {
   pskMin: number;
   pskMax: number;
   firstLoanFree: boolean;
+  /** Время рассмотрения заявки в минутах (по данным кредитора) */
+  decisionMinutes?: number;
   approvalLevel: ApprovalLevel;
   gettingMethods: GettingMethod[];
   requirements: {

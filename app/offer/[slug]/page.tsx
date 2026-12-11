@@ -68,8 +68,13 @@ export default async function OfferPage({ params }: { params: Promise<Params> })
 
   const metrics = getMetrics(offer);
   const erid = /[?&]erid=([^&]+)/.exec(offer.offerUrl)?.[1] ?? "";
+  // Похожие: тот же тип, без того же бренда, сначала — с пересекающимися суммами
+  const overlap = (o: { amountMin: number; amountMax: number }) =>
+    Math.max(0, Math.min(o.amountMax, offer.amountMax) - Math.max(o.amountMin, offer.amountMin));
   const similar = getOffers()
     .filter((o) => o.type === offer.type && o.id !== offer.id)
+    .filter((o) => !(o.name.toLowerCase().split(" ")[0] === offer.name.toLowerCase().split(" ")[0]))
+    .sort((a, b) => overlap(b) - overlap(a) || (b.rating ?? 0) - (a.rating ?? 0))
     .slice(0, 3);
 
   const productJsonLd = {
@@ -452,7 +457,12 @@ export default async function OfferPage({ params }: { params: Promise<Params> })
 
         <section className="mt-12">
           <div className="flex flex-wrap items-end justify-between gap-2">
-            <h2 className="text-[24px] font-extrabold sm:text-[28px]">Похожие предложения</h2>
+            <div>
+              <h2 className="text-[24px] font-extrabold sm:text-[28px]">Похожие предложения</h2>
+              <p className="mt-1 text-[13px] leading-relaxed text-muted">
+                Если условия не подошли — эти компании выдают на похожие суммы и сроки.
+              </p>
+            </div>
             <Link href={offer.type === "mfo" ? "/zajmy" : "/karty/debetovye"} className="text-[13px] font-semibold text-accent hover:underline">
               Смотреть все
             </Link>
