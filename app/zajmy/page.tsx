@@ -55,13 +55,11 @@ export default function ZajmyPage() {
   const pick = [...mfoOffers].sort((a, b) => featuredRank(a) - featuredRank(b))[0];
   const pickReasons = pick
     ? [
-        pick.firstLoanFree ? "Первый займ под 0% — переплата 0 ₽ при возврате в срок" : "Прозрачная ставка без скрытых комиссий",
-        pick.approvalLevel === "high" ? "Заявки одобряют чаще, чем в среднем по рынку" : "Мягкие требования к заёмщику",
-        pick.decisionMinutes
-          ? `Решение за ${pick.decisionMinutes} мин, деньги на карту или по СБП`
-          : "Заявка онлайн, деньги на карту или по СБП",
-        `Сумма до ${pick.amountMax.toLocaleString("ru-RU")} ₽, срок ${pick.termMin}–${pick.termMax} дн.`,
-      ].filter(Boolean)
+        pick.firstLoanFree ? "0% на первый займ" : null,
+        pick.approvalLevel === "high" ? "одобряют чаще" : null,
+        pick.decisionMinutes ? `решение за ${pick.decisionMinutes} мин` : "заявка онлайн",
+        `до ${pick.amountMax.toLocaleString("ru-RU")} ₽`,
+      ].filter((x): x is string => Boolean(x))
     : [];
   const itemListJsonLd = {
     "@context": "https://schema.org",

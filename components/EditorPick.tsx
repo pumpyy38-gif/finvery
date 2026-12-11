@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { CheckCircle2, Star } from "lucide-react";
+import { ArrowRight, Star } from "lucide-react";
 import type { Offer } from "@/lib/types";
-import { OfferCard } from "./OfferCard";
+import { rub } from "@/lib/format";
 
 type Props = {
   offer: Offer;
@@ -10,40 +10,67 @@ type Props = {
   term?: number;
 };
 
-/** «Лучший выбор»: одна рекомендуемая карточка с тремя понятными причинами. */
-export function EditorPick({ offer, reasons, amount = 15000, term = 21 }: Props) {
+/**
+ * Компактная полоса «Выбор редакции»: одна строка на десктопе,
+ * без большой акцентной плашки — не разрывает каталог.
+ */
+export function EditorPick({ offer, reasons }: Props) {
+  const erid = /[?&]erid=([^&]+)/.exec(offer.offerUrl)?.[1] ?? "";
+  const facts = reasons.slice(0, 3).join(" · ");
+
   return (
-    <section
-      aria-labelledby="pick-title"
-      className="mt-6 rounded-[22px] border border-accent/25 bg-accent-soft/40 p-4 sm:p-5"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="pick-title" className="inline-flex items-center gap-2 text-[18px] font-extrabold text-ink">
-          <Star size={17} className="fill-[#F59E0B] text-[#F59E0B]" aria-hidden="true" />
-          Лучший выбор редакции
-        </h2>
-        <Link href={`/offer/${offer.slug}`} className="text-[12px] font-semibold text-accent hover:underline">
-          Условия подробно
-        </Link>
+    <section aria-labelledby="pick-title" className="mb-4 rounded-[16px] border border-line bg-white px-4 py-3.5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-page text-[15px] font-extrabold text-accent">
+            {offer.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={offer.logoUrl} alt="" className="h-full w-full object-contain p-1.5" />
+            ) : (
+              offer.logoText
+            )}
+          </span>
+
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-[6px] bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.04em] text-accent">
+                <Star size={10} className="fill-accent text-accent" aria-hidden="true" />
+                <span id="pick-title">Выбор редакции</span>
+              </span>
+              <span className="truncate text-[15px] font-bold text-ink">{offer.name}</span>
+            </div>
+            <p className="mt-1 truncate text-[12px] text-muted">{facts}</p>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-3">
+          <div className="hidden text-right lg:block">
+            <div className="text-[11px] leading-none text-muted">до</div>
+            <div className="num mt-0.5 text-[14px] font-bold text-ink">{rub(offer.amountMax)}</div>
+          </div>
+          <a
+            href={`/go/${offer.id}`}
+            target="_blank"
+            rel="nofollow sponsored noopener noreferrer"
+            className="btn btn-primary btn-sm inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap sm:flex-none"
+          >
+            Получить деньги
+            <ArrowRight size={14} aria-hidden="true" />
+          </a>
+          <Link
+            href={`/offer/${offer.slug}`}
+            className="hidden whitespace-nowrap text-[12px] font-semibold text-accent hover:underline sm:block"
+          >
+            Условия
+          </Link>
+        </div>
       </div>
 
-      <div className="mt-3 grid gap-4 lg:grid-cols-[1fr_320px] lg:items-start">
-        <div className="max-w-[420px]">
-          <OfferCard offer={offer} amount={amount} term={term} />
-        </div>
-        <ul className="grid gap-2">
-          {reasons.map((reason) => (
-            <li key={reason} className="flex items-start gap-2 text-[13px] leading-snug text-ink sm:text-[14px]">
-              <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-success" aria-hidden="true" />
-              {reason}
-            </li>
-          ))}
-          <li className="mt-1 text-[11px] leading-relaxed text-muted">
-            Оценка редакции по сумме условий, а не по размеру вознаграждения. Решение принимает кредитор,
-            одобрение не гарантировано.
-          </li>
-        </ul>
-      </div>
+      <p className="mt-2.5 border-t border-line pt-2 text-[10.5px] leading-relaxed text-muted">
+        Реклама. {offer.legalName}
+        {offer.inn ? `, ИНН ${offer.inn}` : ""}. Решение принимает кредитор, одобрение не гарантировано.
+        {erid ? ` erid: ${erid}` : ""}
+      </p>
     </section>
   );
 }
