@@ -1,9 +1,14 @@
 import type { Collection, Offer } from "@/lib/types";
+import { seoCollections } from "./seo-collections";
 
 export type CollectionConfig = Collection & {
   tags?: string[];
   amount?: number;
   term?: number;
+  /** Минимальная сумма, которую должен покрывать лимит компании */
+  minAmount?: number;
+  /** Дополнительный фильтр по способу получения */
+  method?: "cash";
   type: "mfo" | "debit" | "credit";
 };
 
@@ -673,7 +678,7 @@ export const creditCollections: CollectionConfig[] = [
   },
 ];
 
-export const collections = [...mfoCollections, ...debitCollections, ...creditCollections];
+export const collections = [...mfoCollections, ...seoCollections, ...debitCollections, ...creditCollections];
 
 export function getCollection(slug: string, type?: "mfo" | "debit" | "credit"): CollectionConfig | undefined {
   return collections.find((c) => c.slug === slug && (type ? c.type === type : true));
@@ -690,5 +695,7 @@ export function collectionOffers(config: CollectionConfig, list: Offer[]): Offer
     ? base.filter((offer) => config.tags!.every((tag) => offer.tags.includes(tag)))
     : base;
 
-  return filtered;
+  return filtered
+    .filter((offer) => (config.minAmount ? offer.amountMax >= config.minAmount && offer.amountMin <= config.minAmount : true))
+    .filter((offer) => (config.method ? offer.gettingMethods.includes(config.method) : true));
 }

@@ -26,6 +26,26 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      // старые адреса сайта — сохраняем ссылочный вес
+      { source: "/catalog", destination: "/zajmy", permanent: true },
+      { source: "/catalog/:path*", destination: "/zajmy", permanent: true },
+      { source: "/product-category/kreditnye-karty", destination: "/karty/kreditnye", permanent: true },
+      { source: "/product-category/debetovye-karty", destination: "/karty/debetovye", permanent: true },
+      { source: "/product-category/:path*", destination: "/zajmy", permanent: true },
+      { source: "/product/:path*", destination: "/zajmy", permanent: true },
+      { source: "/shop/:path*", destination: "/zajmy", permanent: true },
+      { source: "/category/:path*", destination: "/zajmy", permanent: true },
+      { source: "/mfo/:path*", destination: "/zajmy", permanent: true },
+      { source: "/feed", destination: "/sitemap.xml", permanent: true },
+      { source: "/feed/", destination: "/sitemap.xml", permanent: true },
+      { source: "/sitemap_index.xml", destination: "/sitemap.xml", permanent: true },
+      { source: "/wp-login.php", destination: "/", permanent: true },
+      { source: "/wp-admin/:path*", destination: "/", permanent: true },
+      { source: "/xmlrpc.php", destination: "/", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

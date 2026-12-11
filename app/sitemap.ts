@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getArticles, getOffers } from "@/lib/db";
-import { debitCollections, creditCollections, mfoCollections } from "@/data/collections";
+import { collections } from "@/data/collections";
 
 const BASE = "https://finvery.ru";
 
@@ -36,19 +36,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: route.freq,
       priority: route.priority,
     })),
-    ...mfoCollections.map((c) => ({
+    ...collections
+      .filter((c) => c.type === "mfo")
+      .map((c) => ({
       url: `${BASE}/zajmy/${c.slug}`,
       lastModified: new Date(c.updatedAt),
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
-    ...debitCollections.map((c) => ({
+    ...collections
+      .filter((c) => c.type === "debit")
+      .map((c) => ({
       url: `${BASE}/karty/debetovye/${c.slug}`,
       lastModified: new Date(c.updatedAt),
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
-    ...creditCollections.map((c) => ({
+    ...collections
+      .filter((c) => c.type === "credit")
+      .map((c) => ({
       url: `${BASE}/karty/kreditnye/${c.slug}`,
       lastModified: new Date(c.updatedAt),
       changeFrequency: "weekly" as const,
