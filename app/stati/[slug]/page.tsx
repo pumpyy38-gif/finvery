@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { ShareButtons } from "@/components/ShareButtons";
 import { getArticleBySlug, getArticles } from "@/lib/db";
 
 type Params = { slug: string };
@@ -95,7 +96,10 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
 
       <div className="container-fv py-6">
         <div className="grid gap-8 lg:grid-cols-[1fr_280px]">
-          <article className="prose-fv max-w-[760px]" dangerouslySetInnerHTML={{ __html: article.content }} />
+          <div>
+            <article className="prose-fv max-w-[760px]" dangerouslySetInnerHTML={{ __html: article.content }} />
+            <ShareButtons url={`https://finvery.ru/stati/${article.slug}`} title={article.title} />
+          </div>
 
           <aside className="space-y-4 lg:sticky lg:top-[84px] lg:self-start">
             <div className="rounded-[20px] border border-line bg-white p-4">
