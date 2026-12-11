@@ -13,8 +13,10 @@ export type CatalogFilters = {
 };
 
 export const DEFAULT_FILTERS: CatalogFilters = {
-  amount: 15000,
-  term: 21,
+  /** 0 = любая сумма */
+  amount: 0,
+  /** 0 = любой срок */
+  term: 0,
   method: "any",
   age: 30,
   credit: "any",
@@ -31,8 +33,13 @@ export const APPROVAL_RANK: Record<Offer["approvalLevel"], number> = {
 
 export function matchesAmountTerm(offer: Offer, amount: number, term: number): boolean {
   if (offer.type !== "mfo") return true;
-  return amount >= offer.amountMin && amount <= offer.amountMax && term >= offer.termMin && term <= offer.termMax;
+  const amountOk = amount <= 0 || (amount >= offer.amountMin && amount <= offer.amountMax);
+  const termOk = term <= 0 || (term >= offer.termMin && term <= offer.termMax);
+  return amountOk && termOk;
 }
+
+/** Значения для расчёта переплаты, когда фильтры стоят на «любая». */
+export const DEFAULT_CALC = { amount: 15000, term: 21 };
 
 export function matchesMethod(offer: Offer, method: GettingMethod | "any"): boolean {
   if (method === "any") return true;
@@ -73,7 +80,12 @@ export function filterOffers(list: Offer[], filters: CatalogFilters): Offer[] {
     return true;
   });
 
-  return sortOffers(result, filters.sort, filters.amount, filters.term);
+  return sortOffers(
+    result,
+    filters.sort,
+    filters.amount || DEFAULT_CALC.amount,
+    filters.term || DEFAULT_CALC.term,
+  );
 }
 
 export function sortOffers(list: Offer[], sort: SortValue, amount: number, term: number): Offer[] {

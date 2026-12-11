@@ -139,7 +139,7 @@ export function CatalogView({ initial, title }: Props) {
             Сумма
           </label>
           <output htmlFor="f-amount" className="num text-[15px] font-extrabold text-ink">
-            {number(filters.amount)} ₽
+            {filters.amount > 0 ? `${number(filters.amount)} ₽` : "Любая"}
           </output>
         </div>
         <input
@@ -148,11 +148,13 @@ export function CatalogView({ initial, title }: Props) {
           min={1000}
           max={100000}
           step={1000}
-          value={filters.amount}
+          value={filters.amount || 1000}
           onChange={(e) => update({ amount: Number(e.target.value) })}
           className="mt-2.5 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-line accent-accent"
           style={{
-            background: `linear-gradient(to right, #4F46E5 ${((filters.amount - 1000) / 99000) * 100}%, #E7EAF2 ${((filters.amount - 1000) / 99000) * 100}%)`,
+            background: `linear-gradient(to right, #4F46E5 ${
+              filters.amount > 0 ? ((filters.amount - 1000) / 99000) * 100 : 0
+            }%, #E7EAF2 ${filters.amount > 0 ? ((filters.amount - 1000) / 99000) * 100 : 0}%)`,
           }}
         />
         <div className="mt-1 flex justify-between text-[11px] text-muted">
@@ -167,7 +169,7 @@ export function CatalogView({ initial, title }: Props) {
             Срок
           </label>
           <output htmlFor="f-term" className="num text-[15px] font-extrabold text-ink">
-            {filters.term} дн.
+            {filters.term > 0 ? `${filters.term} дн.` : "Любой"}
           </output>
         </div>
         <input
@@ -176,11 +178,13 @@ export function CatalogView({ initial, title }: Props) {
           min={5}
           max={365}
           step={1}
-          value={filters.term}
+          value={filters.term || 5}
           onChange={(e) => update({ term: Number(e.target.value) })}
           className="mt-2.5 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-line accent-accent"
           style={{
-            background: `linear-gradient(to right, #4F46E5 ${((filters.term - 5) / 360) * 100}%, #E7EAF2 ${((filters.term - 5) / 360) * 100}%)`,
+            background: `linear-gradient(to right, #4F46E5 ${
+              filters.term > 0 ? ((filters.term - 5) / 360) * 100 : 0
+            }%, #E7EAF2 ${filters.term > 0 ? ((filters.term - 5) / 360) * 100 : 0}%)`,
           }}
         />
         <div className="mt-1 flex justify-between text-[11px] text-muted">
@@ -376,8 +380,8 @@ export function CatalogView({ initial, title }: Props) {
                 <OfferCard
                   key={offer.id}
                   offer={offer}
-                  amount={filters.amount}
-                  term={filters.term}
+                  amount={filters.amount || 15000}
+                  term={filters.term || 21}
                   isFirstLoan
                 />
               ))}
@@ -398,7 +402,7 @@ export function CatalogView({ initial, title }: Props) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => update({ term: Math.min(filters.term + 30, 365) })}
+                  onClick={() => update({ term: Math.min((filters.term || 30) + 30, 365) })}
                   className="btn btn-secondary btn-sm"
                 >
                   Увеличить срок
