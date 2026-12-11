@@ -5,11 +5,11 @@ c.on("ready", () => {
   c.sftp((err, sftp) => {
     if (err) throw err;
     sftp.fastPut(
-      "C:/Users/wexqueze/Desktop/finvery/scripts/deploy/add-articles.mjs",
-      "/opt/finvery/add-articles.mjs",
+      "C:/Users/wexqueze/Desktop/finvery/scripts/deploy/add-articles2.mjs",
+      "/opt/finvery/add-articles2.mjs",
       (e) => {
         if (e) throw e;
-        c.exec("cd /opt/finvery && node add-articles.mjs && rm -f add-articles.mjs", (e2, st) => {
+        c.exec("cd /opt/finvery && node add-articles2.mjs && rm -f add-articles2.mjs", (e2, st) => {
           let out = "";
           st.on("data", (d) => (out += d));
           st.stderr.on("data", (d) => (out += d));
