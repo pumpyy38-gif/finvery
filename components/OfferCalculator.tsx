@@ -124,7 +124,7 @@ export function OfferCalculator({ offer }: { offer: Offer }) {
         target="_blank"
         rel="nofollow sponsored noopener noreferrer"
         onClick={() => track("offer_click", { id: offer.id, place: "offer_page", amount, term })}
-        className="btn btn-cta mt-4 w-full"
+        className="btn btn-primary mt-4 w-full"
       >
         {offer.type === "mfo" ? "Получить деньги" : offer.type === "service" ? "Перейти на сервис" : "Оформить карту"}
         <ArrowRight size={18} aria-hidden="true" />

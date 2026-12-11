@@ -85,10 +85,7 @@ export default function ZajmyPage() {
       </div>
 
       <div className="container-fv py-6">
-        <CatalogView
-          title="Микрозаймы"
-          notice="подайте заявки в 2–3 МФО — шанс, что хотя бы одна одобрит, выше. Но не больше двух заявок в сутки: частые обращения снижают шанс и портят кредитную историю."
-        />
+        <CatalogView title="Микрозаймы" />
 
         <section className="prose-fv mt-12 max-w-[820px]">
           <h2>Как мы считаем переплату</h2>

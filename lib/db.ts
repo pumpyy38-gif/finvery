@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { offers as seedOffers } from "@/data/offers";
 import { articles as seedArticles } from "@/data/articles";
+import { dedupeOffers } from "./dedupe";
 import type { Article, Offer } from "./types";
 
 export type ClickStat = { id: string; count: number; lastAt: string };
@@ -59,7 +60,8 @@ function writeDb(db: Db) {
 
 export function getOffers(options: { includeDrafts?: boolean } = {}): Offer[] {
   const db = getDb();
-  return options.includeDrafts ? db.offers : db.offers.filter((o) => o.published !== false);
+  if (options.includeDrafts) return db.offers;
+  return dedupeOffers(db.offers.filter((o) => o.published !== false));
 }
 
 export function getOfferBySlug(slug: string): Offer | undefined {

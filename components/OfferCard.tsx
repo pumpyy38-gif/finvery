@@ -70,15 +70,10 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
   return (
     <article
       className={`card group relative flex min-w-0 flex-col p-4 transition-shadow duration-200 hover:shadow-[0_16px_40px_-16px_rgba(12,18,32,0.18)] ${
-        featured ? "mt-2 border-[#E8C97A]/70 pt-7 shadow-[0_10px_30px_-18px_rgba(180,140,30,0.55)]" : ""
-      } ${selected ? "ring-2 ring-accent/40" : ""}`}
+        selected ? "ring-2 ring-accent/40" : ""
+      }`}
       aria-label={offer.name}
     >
-      {featured && (
-        <span className="gold-badge absolute inset-x-3 -top-3 z-10 flex h-6 items-center justify-center rounded-full text-[10px] font-extrabold uppercase tracking-[0.06em]">
-          Автоматическое одобрение
-        </span>
-      )}
       <div className="flex items-center gap-3">
         <span
           className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-line bg-white"
@@ -111,10 +106,15 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
             ) : (
               <span>Без оценки</span>
             )}
-            {offer.approvalLevel === "high" && offer.type !== "job" && (
+            {offer.approvalLevel === "high" && offer.type !== "job" && !featured && (
               <span className="ml-1 inline-flex items-center gap-1 whitespace-nowrap text-success">
                 <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
                 часто одобряют
+              </span>
+            )}
+            {featured && (
+              <span className="gold-badge ml-1 inline-flex h-[18px] shrink-0 items-center rounded-full px-1.5 text-[9px] font-extrabold uppercase tracking-[0.04em]">
+                Автоодобрение
               </span>
             )}
           </div>
@@ -178,7 +178,7 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
         target="_blank"
         rel="nofollow sponsored noopener noreferrer"
         onClick={() => track("offer_click", { id: offer.id, place: "card", amount: offer.amountMax || 0, term })}
-        className="btn btn-cta mt-auto w-full text-[15px]"
+        className="btn btn-primary mt-auto w-full text-[15px]"
       >
         {ctaLabel}
         <ArrowRight size={16} aria-hidden="true" />

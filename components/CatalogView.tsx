@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { SlidersHorizontal, X, RotateCcw, SearchX, ChevronDown, Lightbulb, ArrowUpDown } from "lucide-react";
+import { SlidersHorizontal, X, RotateCcw, SearchX, ChevronDown, ArrowUpDown } from "lucide-react";
 import { OfferCard } from "./OfferCard";
 import type { GettingMethod } from "@/lib/types";
 import {
@@ -13,6 +12,7 @@ import {
   type CatalogFilters,
 } from "@/lib/filter";
 import { orderFeatured } from "@/lib/featured";
+import { dedupeOffers } from "@/lib/dedupe";
 import { SORT_OPTIONS, number, type SortValue } from "@/lib/format";
 import { useOffers } from "@/components/OffersProvider";
 import { CompareBar } from "./CompareBar";
@@ -21,8 +21,6 @@ import { track } from "@/lib/track";
 type Props = {
   initial?: Partial<CatalogFilters> & { isFirstLoan?: boolean };
   title?: string;
-  /** Подсказка над списком (например, про несколько заявок) */
-  notice?: string;
 };
 
 const CREDIT_OPTIONS = [
@@ -42,7 +40,7 @@ const METHOD_OPTIONS: { value: GettingMethod | "any"; label: string }[] = [
 const selectClass =
   "mt-1.5 h-11 w-full appearance-none rounded-[12px] border border-line bg-white px-3 text-[14px] font-medium text-ink outline-none transition-colors focus:border-accent";
 
-export function CatalogView({ initial, title, notice }: Props) {
+export function CatalogView({ initial, title }: Props) {
   const offers = useOffers();
   const init = initial ?? {};
   const offersCount = offers.filter((o) => o.type === "mfo").length;
@@ -80,7 +78,7 @@ export function CatalogView({ initial, title, notice }: Props) {
   }, [panelOpen]);
 
   const results = useMemo(() => {
-    const filtered = filterOffers(offers, filters);
+    const filtered = dedupeOffers(filterOffers(offers, filters));
     return filters.sort === "approval" ? orderFeatured(filtered) : filtered;
   }, [offers, filters]);
 
@@ -335,20 +333,6 @@ export function CatalogView({ initial, title, notice }: Props) {
               );
             })}
           </div>
-
-          {notice && (
-            <div className="mt-3 flex items-start gap-3 rounded-[16px] border border-[#F5D9A8] bg-[#FFF7EA] p-3.5">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FFE7BF] text-[#B25E00]">
-                <Lightbulb size={15} aria-hidden="true" />
-              </span>
-              <p className="text-[13px] leading-relaxed text-[#7A4A00]">
-                <span className="font-semibold">Совет:</span> {notice}{" "}
-                <Link href="/podbor" className="font-semibold underline">
-                  Проверить шансы
-                </Link>
-              </p>
-            </div>
-          )}
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <p className="text-[13px] text-muted sm:text-[14px]" aria-live="polite">
