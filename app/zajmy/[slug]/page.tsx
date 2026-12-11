@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CollectionPage } from "@/components/CollectionPage";
-import { collectionOffers, getCollection, mfoCollections } from "@/data/collections";
+import { collectionOffers, collections, getCollection } from "@/data/collections";
 import { getOffers } from "@/lib/db";
 
 type Params = { slug: string };
@@ -35,6 +35,26 @@ const RELATED = [
   { href: "/podbor", label: "Проверка шансов" },
 ];
 
+function familyLabel(slug: string, h1: string): string {
+  if (/^\d+$/.test(slug)) return `Займ ${Number(slug).toLocaleString("ru-RU")} ₽`;
+  const term = slug.match(/^na-(\d+)-(den|dnej|dnya)$/);
+  if (term) return `На ${term[1]} ${term[2] === "den" ? "день" : "дней"}`;
+  if (slug.startsWith("zajm-")) return h1.split(":")[0].replace(/^Займ /, "").replace(/^в /, "В ");
+  return h1.split(":")[0];
+}
+
+/** Подборки того же семейства: суммы, сроки, города. */
+function sameFamily(slug: string) {
+  const all = collections.filter((c) => c.type === "mfo" && c.slug !== slug);
+  const family = (s: string) =>
+    /^\d+$/.test(s) ? "sum" : /^na-\d+/.test(s) ? "term" : s.startsWith("zajm-") ? "city" : "other";
+  const mine = family(slug);
+  return all
+    .filter((c) => family(c.slug) === mine)
+    .slice(0, 8)
+    .map((c) => ({ href: `/zajmy/${c.slug}`, label: familyLabel(c.slug, c.h1) }));
+}
+
 export default async function ZajmyCollectionPage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
   const config = getCollection(slug, "mfo");
@@ -45,7 +65,10 @@ export default async function ZajmyCollectionPage({ params }: { params: Promise<
       config={config}
       items={collectionOffers(config, getOffers())}
       crumbs={[{ href: "/", label: "Главная" }, { href: "/zajmy", label: "Займы" }, { label: config.h1.split(":")[0] }]}
-      related={RELATED.filter((item) => item.href !== `/zajmy/${config.slug}`)}
+      related={[
+        ...sameFamily(config.slug),
+        ...RELATED.filter((item) => item.href !== `/zajmy/${config.slug}`),
+      ].slice(0, 16)}
     />
   );
 }

@@ -17,6 +17,30 @@ type Props = {
 };
 
 export function CollectionPage({ config, items, crumbs, related }: Props) {
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.label,
+      ...(crumb.href ? { item: `https://finvery.ru${crumb.href === "/" ? "" : crumb.href}` } : {}),
+    })),
+  };
+
+  const itemListJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: config.h1,
+    numberOfItems: items.length,
+    itemListElement: items.slice(0, 10).map((offer, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: offer.name,
+      url: `https://finvery.ru/offer/${offer.slug}`,
+    })),
+  };
+
   return (
     <>
       <div className="border-b border-line bg-white">
@@ -105,6 +129,8 @@ export function CollectionPage({ config, items, crumbs, related }: Props) {
           </div>
         </section>
       </div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
     </>
   );
 }

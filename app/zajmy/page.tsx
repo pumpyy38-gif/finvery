@@ -7,12 +7,12 @@ import { getOffers } from "@/lib/db";
 import { pskText, rub } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "Микрозаймы 2026 — сравнение МФО по переплате и шансу одобрения",
+  title: "Займы онлайн на карту 2026 — сравнение 70+ МФО по переплате",
   description:
-    "8 МФО из реестра Банка России: суммы до 100 000 ₽, срок от 5 дней, ставки от 0%. Фильтры по сумме, сроку и способу получения, переплата в рублях и честная оценка шансов.",
+    "Займы онлайн на карту: 70+ МФО из реестра ЦБ, суммы до 100 000 ₽, срок от 5 дней. Переплата в рублях, фильтры по сумме и сроку, честная оценка шансов одобрения.",
   alternates: { canonical: "/zajmy" },
   openGraph: {
-    title: "Микрозаймы 2026 — сравнение МФО по переплате",
+    title: "Займы онлайн на карту — сравнение МФО по переплате",
     description:
       "Фильтры по сумме и сроку, переплата в рублях, ПСК и реестровые номера ЦБ в каждой карточке.",
     url: "/zajmy",
@@ -94,6 +94,10 @@ export default function ZajmyPage() {
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {[
+              { href: "/zajmy/onlajn", label: "Займы онлайн" },
+              { href: "/zajmy/na-kartu-srochno", label: "Срочно на карту" },
+              { href: "/zajmy/do-zarplaty", label: "До зарплаты" },
+              { href: "/zajmy/bez-otkazov", label: "Высокий шанс" },
               { href: "/zajmy/5000", label: "Займ 5 000 ₽" },
               { href: "/zajmy/10000", label: "Займ 10 000 ₽" },
               { href: "/zajmy/15000", label: "Займ 15 000 ₽" },
