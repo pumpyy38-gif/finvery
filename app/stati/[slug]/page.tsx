@@ -5,6 +5,8 @@ import { ArrowLeft } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ShareButtons } from "@/components/ShareButtons";
 import { getArticleBySlug, getArticles } from "@/lib/db";
+import { collectionsForArticle } from "@/lib/related";
+import { collections } from "@/data/collections";
 
 type Params = { slug: string };
 
@@ -54,6 +56,7 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
   if (!article) notFound();
 
   const related = getArticles().filter((a) => a.slug !== article.slug).slice(0, 2);
+  const relevantCollections = collectionsForArticle(article, collections, 3);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -117,6 +120,21 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
                 Проверить шансы
               </Link>
             </div>
+
+            {relevantCollections.length > 0 && (
+              <div className="rounded-[20px] border border-line bg-white p-4">
+                <h2 className="text-[15px] font-bold">Подборки по теме</h2>
+                <ul className="mt-2 space-y-2">
+                  {relevantCollections.map((c) => (
+                    <li key={c.slug}>
+                      <Link href={`/zajmy/${c.slug}`} className="text-[13px] leading-snug text-ink hover:text-accent">
+                        {c.h1}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             <div className="rounded-[20px] border border-line bg-white p-4">
               <h2 className="text-[15px] font-bold">Читайте также</h2>

@@ -8,6 +8,7 @@ import { OfferCard } from "./OfferCard";
 import { FaqList } from "./FaqList";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { DEMO_NOTE } from "@/lib/copy";
+import { articlesForCollection } from "@/lib/related";
 
 type Props = {
   config: CollectionConfig;
@@ -17,6 +18,7 @@ type Props = {
 };
 
 export function CollectionPage({ config, items, crumbs, related }: Props) {
+  const guides = articlesForCollection(config, 3);
   const itemListJsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -106,6 +108,26 @@ export function CollectionPage({ config, items, crumbs, related }: Props) {
         </section>
 
         <FaqList items={config.faq} withSchema />
+
+
+        {guides.length > 0 && (
+          <section className="mt-10 rounded-[20px] border border-line bg-white p-5">
+            <h2 className="text-[20px] font-extrabold">Разобраться перед заявкой</h2>
+            <p className="mt-1 text-[13px] leading-relaxed text-muted">
+              Короткие разборы по теме этой подборки — с расчётами и без обещаний одобрения.
+            </p>
+            <ul className="mt-3 space-y-2">
+              {guides.map((article) => (
+                <li key={article.slug} className="flex gap-2 text-[14px] leading-relaxed">
+                  <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                  <Link href={`/stati/${article.slug}`} className="text-ink underline-offset-2 hover:text-accent hover:underline">
+                    {article.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className="mt-10 rounded-[20px] border border-line bg-white p-5">
           <h2 className="text-[20px] font-extrabold">Другие подборки</h2>
