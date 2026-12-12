@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 
 export const metadata: Metadata = {
-  title: "Анна Северова — автор Finvery",
+  title: "Анна Северова — автор разборов",
   description:
     "Автор разборов Finvery: как считаю переплату по займам, откуда беру данные о МФО и что проверяю перед публикацией. Источники — реестр Банка России и договоры кредиторов.",
   alternates: { canonical: "/avtory/anna-severova" },
