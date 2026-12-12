@@ -31,7 +31,7 @@ export default function ContactsPage() {
               <Mail size={18} aria-hidden="true" />
             </span>
             <h2 className="mt-3 text-[17px] font-bold">Общие вопросы и редакция</h2>
-            <p className="mt-1 text-[14px] text-muted">hello@finvery.ru</p>
+            <p className="mt-1 text-[14px] text-muted">jobino.report@mail.ru</p>
             <p className="mt-2 text-[12px] leading-relaxed text-muted">
               Вопросы по материалам, исправления, предложения тем. Укажите ссылку на страницу.
             </p>
@@ -42,7 +42,7 @@ export default function ContactsPage() {
               <MessageSquare size={18} aria-hidden="true" />
             </span>
             <h2 className="mt-3 text-[17px] font-bold">Сотрудничество</h2>
-            <p className="mt-1 text-[14px] text-muted">partners@finvery.ru</p>
+            <p className="mt-1 text-[14px] text-muted">jobino.report@mail.ru</p>
             <p className="mt-2 text-[12px] leading-relaxed text-muted">
               Для кредиторов и партнёрских сетей: подключение предложений, уточнение условий,
               обновление данных.
@@ -59,21 +59,39 @@ export default function ContactsPage() {
             </div>
             <div className="flex gap-2">
               <dt className="min-w-[150px] text-muted">Владелец</dt>
-              <dd className="text-ink">физическое лицо (Российская Федерация)</dd>
+              <dd className="text-ink">Широбоков Дмитрий Алексеевич</dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="min-w-[150px] text-muted">Статус</dt>
+              <dd className="text-ink">самозанятый, налог на профессиональный доход</dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="min-w-[150px] text-muted">ИНН</dt>
+              <dd className="num text-ink">183405353003</dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="min-w-[150px] text-muted">Адрес для обращений</dt>
+              <dd className="text-ink">426060, г. Ижевск, ул. 9 Января, 167</dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="min-w-[150px] text-muted">Электронная почта</dt>
+              <dd className="text-ink">jobino.report@mail.ru</dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="min-w-[150px] text-muted">Телефон</dt>
+              <dd className="num text-ink">+7 912 442-17-22</dd>
             </div>
             <div className="flex gap-2">
               <dt className="min-w-[150px] text-muted">Деятельность</dt>
               <dd className="text-ink">информационное сравнение финансовых продуктов</dd>
             </div>
-            <div className="flex gap-2">
-              <dt className="min-w-[150px] text-muted">Обращения</dt>
-              <dd className="text-ink">hello@finvery.ru</dd>
-            </div>
           </dl>
           <p className="mt-3 text-[12px] leading-relaxed text-muted">
             Finvery не является кредитной организацией, микрофинансовой организацией или
             работодателем: сервис не выдаёт займы, не принимает платежи и не проводит собеседования.
-            Реквизиты владельца предоставляются по письменному запросу на hello@finvery.ru.
+            Все расчёты на сайте носят информационный характер, решение о выдаче принимает кредитор.
+            По вопросам работы сервиса, персональных данных и сотрудничества пишите на
+            jobino.report@mail.ru.
           </p>
         </div>
 
@@ -85,7 +103,7 @@ export default function ContactsPage() {
           <p className="mt-2 text-[13px] leading-relaxed text-warn">
             Мы не звоним, не пишем в мессенджерах, не просим коды из СМС, не предлагаем «гарантированное
             одобрение за оплату» и не запрашиваем данные карты. Любой такой контакт — мошенничество.
-            Сообщите нам на hello@finvery.ru, и мы предупредим пользователей.
+            Сообщите нам на jobino.report@mail.ru, и мы предупредим пользователей.
           </p>
         </div>
 

@@ -81,7 +81,7 @@ export default function RecommendationRulesPage() {
 
           <h2>6. Обратная связь</h2>
           <p>
-            Вопросы по работе рекомендательных технологий: <span className="font-semibold">hello@finvery.ru</span>.
+            Вопросы по работе рекомендательных технологий: <span className="font-semibold">jobino.report@mail.ru</span>.
             Ответ предоставляется в течение 10 рабочих дней. См. также{" "}
             <Link href="/politika">политику конфиденциальности</Link> и{" "}
             <Link href="/kak-my-sostavlyaem-rejting">методику рейтинга</Link>.

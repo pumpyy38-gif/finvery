@@ -70,7 +70,7 @@ const organizationJsonLd = {
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer support",
-    email: "hello@finvery.ru",
+    email: "jobino.report@mail.ru",
     availableLanguage: ["ru"],
   },
 };
