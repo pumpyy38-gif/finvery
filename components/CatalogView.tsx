@@ -40,6 +40,9 @@ const METHOD_OPTIONS: { value: GettingMethod | "any"; label: string }[] = [
 const selectClass =
   "mt-1.5 h-11 w-full appearance-none rounded-[12px] border border-line bg-white px-3 text-[14px] font-medium text-ink outline-none transition-colors focus:border-accent";
 
+/** Сколько карточек показываем сразу: остальное — по кнопке. Держит LCP и вес DOM. */
+const PAGE_SIZE = 24;
+
 export function CatalogView({ initial, title }: Props) {
   const offers = useOffers();
   const init = initial ?? {};
@@ -50,6 +53,7 @@ export function CatalogView({ initial, title }: Props) {
     tags: init.tags ?? [],
   }));
   const [panelOpen, setPanelOpen] = useState(false);
+  const [visible, setVisible] = useState(PAGE_SIZE);
 
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
@@ -81,6 +85,14 @@ export function CatalogView({ initial, title }: Props) {
     const filtered = dedupeOffers(filterOffers(offers, filters));
     return filters.sort === "approval" ? orderFeatured(filtered) : filtered;
   }, [offers, filters]);
+
+  // смена фильтров возвращает к первой порции карточек
+  useEffect(() => {
+    setVisible(PAGE_SIZE);
+  }, [filters]);
+
+  const shown = results.slice(0, visible);
+  const restCount = Math.max(results.length - visible, 0);
 
   const isDirty =
     filters.tags.length > 0 ||
@@ -375,17 +387,33 @@ export function CatalogView({ initial, title }: Props) {
           </div>
 
           {results.length > 0 ? (
-            <div className="mt-4 grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {results.map((offer) => (
-                <OfferCard
-                  key={offer.id}
-                  offer={offer}
-                  amount={filters.amount}
-                  term={filters.term}
-                  isFirstLoan
-                />
-              ))}
-            </div>
+            <>
+              <div className="mt-4 grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {shown.map((offer) => (
+                  <OfferCard
+                    key={offer.id}
+                    offer={offer}
+                    amount={filters.amount}
+                    term={filters.term}
+                    isFirstLoan
+                  />
+                ))}
+              </div>
+              {restCount > 0 && (
+                <div className="mt-5 flex flex-col items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setVisible((v) => v + PAGE_SIZE)}
+                    className="btn btn-secondary w-full sm:w-auto"
+                  >
+                    Показать ещё {Math.min(restCount, PAGE_SIZE)} из {restCount}
+                  </button>
+                  <span className="text-[12px] text-muted">
+                    Показано {shown.length} из {results.length}
+                  </span>
+                </div>
+              )}
+            </>
           ) : (
             <div className="card mt-4 flex flex-col items-center p-8 text-center">
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-page text-muted">

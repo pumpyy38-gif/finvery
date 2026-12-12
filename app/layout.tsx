@@ -7,6 +7,7 @@ import { ClickTracker } from "@/components/ClickTracker";
 import { ChunkErrorRecovery } from "@/components/ChunkErrorRecovery";
 import { OffersProvider } from "@/components/OffersProvider";
 import { getOffers } from "@/lib/db";
+import { slimOffers } from "@/lib/offer-slim";
 
 export const dynamic = "force-dynamic";
 
@@ -100,7 +101,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Перейти к содержимому
         </a>
-        <OffersProvider offers={offers}>
+        <OffersProvider offers={slimOffers(offers)}>
           <SiteShell>{children}</SiteShell>
         </OffersProvider>
         <script
