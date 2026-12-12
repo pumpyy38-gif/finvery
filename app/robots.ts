@@ -6,10 +6,9 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/sravnenie", "/admin", "/api", "/go/"],
+        disallow: ["/admin", "/api", "/go/"],
       },
     ],
     sitemap: "https://finvery.ru/sitemap.xml",
-    host: "https://finvery.ru",
   };
 }
