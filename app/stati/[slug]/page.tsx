@@ -62,7 +62,11 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
     description: article.description,
     datePublished: article.date,
     dateModified: article.date,
-    author: { "@type": "Person", name: article.author },
+    author: {
+      "@type": "Person",
+      name: article.author,
+      url: "https://finvery.ru/avtory/anna-severova",
+    },
     publisher: { "@type": "Organization", name: "Finvery", url: "https://finvery.ru" },
     mainEntityOfPage: { "@type": "WebPage", "@id": `https://finvery.ru/stati/${article.slug}` },
     articleSection: article.category,
@@ -84,7 +88,9 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
             {article.description}
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-muted">
-            <span>{article.author}</span>
+            <Link href="/avtory/anna-severova" className="font-medium text-accent hover:underline">
+              {article.author}
+            </Link>
             <span>
               {new Date(article.date).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })}
             </span>

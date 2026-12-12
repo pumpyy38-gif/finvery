@@ -7,7 +7,7 @@ const BASE = "https://finvery.ru";
 export default function sitemap(): MetadataRoute.Sitemap {
   const offers = getOffers();
   const articles = getArticles();
-  const today = new Date("2026-12-10");
+  const today = new Date();
   const staticRoutes: { path: string; priority: number; freq: "daily" | "weekly" | "monthly" }[] = [
     { path: "/", priority: 1, freq: "daily" },
     { path: "/zajmy", priority: 0.9, freq: "daily" },
@@ -22,6 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/kak-my-sostavlyaem-rejting", priority: 0.5, freq: "monthly" },
     { path: "/o-proekte", priority: 0.4, freq: "monthly" },
     { path: "/redakciya", priority: 0.4, freq: "monthly" },
+    { path: "/avtory/anna-severova", priority: 0.4, freq: "monthly" },
     { path: "/kontakty", priority: 0.4, freq: "monthly" },
     { path: "/politika", priority: 0.3, freq: "monthly" },
     { path: "/pravila-rekomendaciy", priority: 0.3, freq: "monthly" },
