@@ -30,7 +30,10 @@ function pluralDays(n: number) {
 
 export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = false }: Props) {
   const metrics = getMetrics(offer);
-  const over = offer.type === "mfo" ? overpayment(offer, amount, term, isFirstLoan) : 0;
+  // для расчёта переплаты нужны числа даже при фильтре «любая», а для подписи кнопки — только явный выбор
+  const calcAmount = amount > 0 ? amount : 15000;
+  const calcTerm = term > 0 ? term : 21;
+  const over = offer.type === "mfo" ? overpayment(offer, calcAmount, calcTerm, isFirstLoan) : 0;
   const erid = /[?&]erid=([^&]+)/.exec(offer.offerUrl)?.[1] ?? "";
   const amountLabel = amount > 0 ? rub(amount) : "";
   const ctaLabel =
@@ -144,7 +147,7 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
         {offer.type === "mfo" && (
           <div className="flex items-baseline justify-between gap-3 py-[7px]">
             <dt className="min-w-0 whitespace-nowrap text-[13px] leading-snug text-muted">
-              Переплата за {term} {pluralDays(term)}
+              Переплата за {calcTerm} {pluralDays(calcTerm)}
             </dt>
             <dd className={`num shrink-0 whitespace-nowrap text-[18px] font-extrabold ${over === 0 ? "text-success" : "text-ink"}`}>
               {over === 0 ? "0 ₽" : rub(over)}

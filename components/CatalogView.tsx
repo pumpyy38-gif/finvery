@@ -380,8 +380,8 @@ export function CatalogView({ initial, title }: Props) {
                 <OfferCard
                   key={offer.id}
                   offer={offer}
-                  amount={filters.amount || 15000}
-                  term={filters.term || 21}
+                  amount={filters.amount}
+                  term={filters.term}
                   isFirstLoan
                 />
               ))}
