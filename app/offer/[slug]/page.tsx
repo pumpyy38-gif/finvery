@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Star, ShieldCheck, Clock, RefreshCw, AlertTriangle } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { StickyOfferCta } from "@/components/StickyOfferCta";
 import { FaqList } from "@/components/FaqList";
 import { OfferCalculator } from "@/components/OfferCalculator";
 import { OfferCard } from "@/components/OfferCard";
@@ -474,6 +475,14 @@ export default async function OfferPage({ params }: { params: Promise<Params> })
           </div>
         </section>
       </div>
+
+      {offer.type === "mfo" && (
+        <StickyOfferCta
+          id={offer.id}
+          name={offer.name}
+          amountLabel={`${offer.amountMax.toLocaleString("ru-RU")} ₽`}
+        />
+      )}
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }} />
     </>

@@ -32,9 +32,12 @@ export function OfferCard({ offer, amount, term, isFirstLoan = false, compact = 
   const metrics = getMetrics(offer);
   const over = offer.type === "mfo" ? overpayment(offer, amount, term, isFirstLoan) : 0;
   const erid = /[?&]erid=([^&]+)/.exec(offer.offerUrl)?.[1] ?? "";
+  const amountLabel = amount > 0 ? rub(amount) : "";
   const ctaLabel =
     offer.type === "mfo"
-      ? "Получить деньги"
+      ? amountLabel
+        ? `Получить ${amountLabel}`
+        : "Получить деньги"
       : offer.type === "job"
         ? "Откликнуться"
         : offer.type === "loan"

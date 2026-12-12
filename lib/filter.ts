@@ -95,6 +95,7 @@ export function sortOffers(list: Offer[], sort: SortValue, amount: number, term:
       copy.sort(
         (a, b) =>
           APPROVAL_RANK[a.approvalLevel] - APPROVAL_RANK[b.approvalLevel] ||
+          (b.epc ?? 0) - (a.epc ?? 0) ||
           (b.rating ?? 0) - (a.rating ?? 0),
       );
       break;

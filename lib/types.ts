@@ -35,6 +35,12 @@ export type Offer = {
   pskMin: number;
   pskMax: number;
   firstLoanFree: boolean;
+  /** Доход с клика по данным партнёрской сети (₽), для приоритизации витрины */
+  epc?: number;
+  /** Конверсия клик → заявка, % (данные сети) */
+  cr?: number;
+  /** Выплата за одобренного клиента, ₽ */
+  payout?: number;
   /** Время рассмотрения заявки в минутах (по данным кредитора) */
   decisionMinutes?: number;
   approvalLevel: ApprovalLevel;
