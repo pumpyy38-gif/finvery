@@ -4,7 +4,17 @@ const KEY = fs.readFileSync("storage/indexnow-key.txt", "utf8").trim();
 const HOST = "finvery.ru";
 
 const xml = await (await fetch(`https://${HOST}/sitemap.xml`)).text();
-const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+let urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+
+// /sitemap.xml теперь индекс: если внутри лежат другие карты — раскрываем их
+if (xml.includes("<sitemapindex")) {
+  const childs = urls.filter((u) => u.endsWith(".xml"));
+  urls = [];
+  for (const child of childs) {
+    const body = await (await fetch(child)).text();
+    urls.push(...[...body.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]));
+  }
+}
 console.log("urls in sitemap:", urls.length);
 
 const chunks = [];
