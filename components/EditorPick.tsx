@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Star } from "lucide-react";
+import { ArrowRight, Sparkles, Star } from "lucide-react";
 import type { Offer } from "@/lib/types";
 import { rub } from "@/lib/format";
 
@@ -32,12 +32,19 @@ export function EditorPick({ offer, reasons }: Props) {
           </span>
 
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="inline-flex shrink-0 items-center gap-1 rounded-[6px] bg-accent-soft px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.04em] text-accent">
                 <Star size={10} className="fill-accent text-accent" aria-hidden="true" />
                 <span id="pick-title">Выбор редакции</span>
               </span>
               <span className="truncate text-[15px] font-bold text-ink">{offer.name}</span>
+              <span
+                className="gold-pill inline-flex shrink-0 items-center gap-1 rounded-[6px] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.03em]"
+                title="По данным кредитора: заявки рассматриваются автоматически. Решение принимает кредитор, одобрение не гарантировано."
+              >
+                <Sparkles size={10} aria-hidden="true" />
+                Автоматическое одобрение
+              </span>
             </div>
             <p className="mt-1 truncate text-[12px] text-muted">{facts}</p>
           </div>

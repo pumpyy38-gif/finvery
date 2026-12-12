@@ -291,6 +291,18 @@
     transform: scale(0.99);
   }
 
+
+  /* светлая золотая плашка: читаемая на белом, без «тёмного» металла */
+  .gold-pill {
+    background: linear-gradient(100deg, #fff8e6 0%, #ffe9b0 26%, #fff6dd 48%, #ffdf95 72%, #fff8e6 100%);
+    background-size: 220% 100%;
+    color: #7a4b00;
+    border: 1px solid rgba(214, 158, 46, 0.45);
+    box-shadow:
+      0 2px 8px -3px rgba(214, 158, 46, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    animation: gold-sheen 6s linear infinite;
+  }
   .gold-badge {
     background: linear-gradient(100deg, #8a5a00 0%, #d7a521 22%, #ffeaa6 44%, #d7a521 66%, #8a5a00 100%);
     background-size: 220% 100%;
@@ -313,6 +325,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
+  /* светлая золотая плашка: читаемая на белом, без «тёмного» металла */
+  .gold-pill {
+    background: linear-gradient(100deg, #fff8e6 0%, #ffe9b0 26%, #fff6dd 48%, #ffdf95 72%, #fff8e6 100%);
+    background-size: 220% 100%;
+    color: #7a4b00;
+    border: 1px solid rgba(214, 158, 46, 0.45);
+    box-shadow:
+      0 2px 8px -3px rgba(214, 158, 46, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    animation: gold-sheen 6s linear infinite;
+  }
   .gold-badge {
     animation: none;
   }
