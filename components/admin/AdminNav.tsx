@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Wallet, FileText } from "lucide-react";
+import { LayoutDashboard, Wallet, FileText, MessageSquare } from "lucide-react";
 
 const NAV = [
   { href: "/admin", label: "Обзор", icon: LayoutDashboard },
   { href: "/admin/offers", label: "Предложения", icon: Wallet },
   { href: "/admin/articles", label: "Статьи", icon: FileText },
+  { href: "/admin/reviews", label: "Отзывы", icon: MessageSquare },
 ];
 
 export function AdminNav({ variant = "side" }: { variant?: "side" | "bottom" }) {
@@ -17,7 +18,7 @@ export function AdminNav({ variant = "side" }: { variant?: "side" | "bottom" }) 
 
   if (variant === "bottom") {
     return (
-      <ul className="grid grid-cols-3">
+      <ul className="grid grid-cols-4">
         {NAV.map((item) => (
           <li key={item.href}>
             <Link

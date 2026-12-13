@@ -7,7 +7,8 @@ import { StickyOfferCta } from "@/components/StickyOfferCta";
 import { FaqList } from "@/components/FaqList";
 import { OfferCalculator } from "@/components/OfferCalculator";
 import { OfferCard } from "@/components/OfferCard";
-import { getArticles, getOffers, getOfferBySlug } from "@/lib/db";
+import { ReviewForm } from "@/components/ReviewForm";
+import { getArticles, getOffers, getOfferBySlug, getReviews, reviewStats } from "@/lib/db";
 import {
   approvalLabel,
   getMetrics,
@@ -69,6 +70,8 @@ export default async function OfferPage({ params }: { params: Promise<Params> })
 
   const metrics = getMetrics(offer);
   const review = getArticles().find((a) => a.slug === offer.slug);
+  const userReviews = getReviews({ offerSlug: offer.slug, status: "published" });
+  const userStats = reviewStats(offer.slug);
   const erid = /[?&]erid=([^&]+)/.exec(offer.offerUrl)?.[1] ?? "";
   // Похожие: тот же тип, без того же бренда, сначала — с пересекающимися суммами
   const overlap = (o: { amountMin: number; amountMax: number }) =>
@@ -79,12 +82,23 @@ export default async function OfferPage({ params }: { params: Promise<Params> })
     .sort((a, b) => overlap(b) - overlap(a) || (b.rating ?? 0) - (a.rating ?? 0))
     .slice(0, 3);
 
-  const productJsonLd = {
+  const productJsonLd: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "FinancialProduct",
     name: offer.name,
     description: offer.about,
     url: `https://finvery.ru/offer/${offer.slug}`,
+    ...(userStats.count > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: userStats.avg,
+            reviewCount: userStats.count,
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }
+      : {}),
     provider: {
       "@type": "Organization",
       name: offer.legalName,
@@ -360,33 +374,55 @@ export default async function OfferPage({ params }: { params: Promise<Params> })
             </section>
 
             <section className="mt-8">
-              <h2 className="text-[24px] font-extrabold sm:text-[28px]">Отзывы</h2>
-              <div className="mt-3 space-y-3">
-                {offer.reviews.map((review) => (
-                  <article key={review.author} className="rounded-[16px] border border-line bg-white p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-[14px] font-semibold text-ink">{review.author}</p>
-                      <div className="flex items-center gap-1" aria-label={`Оценка ${review.rating} из 5`}>
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <Star
-                            key={i}
-                            size={13}
-                            aria-hidden="true"
-                            className={i < review.rating ? "fill-[#F59E0B] text-[#F59E0B]" : "text-[#DDE2EC]"}
-                          />
-                        ))}
-                        <span className="ml-1 text-[12px] text-muted">
-                          {new Date(review.date).toLocaleDateString("ru-RU")}
-                        </span>
-                      </div>
-                    </div>
-                    <p className="mt-2 text-[14px] leading-relaxed text-muted">{review.text}</p>
-                  </article>
-                ))}
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-[24px] font-extrabold sm:text-[28px]">Отзывы</h2>
+                {userStats.count > 0 && (
+                  <p className="text-[13px] text-muted">
+                    {userStats.count} {userStats.count === 1 ? "отзыв" : userStats.count < 5 ? "отзыва" : "отзывов"}
+                    {" · средняя оценка "}
+                    <span className="font-semibold text-ink">{userStats.avg} из 5</span>
+                  </p>
+                )}
               </div>
+
+              {userReviews.length > 0 ? (
+                <div className="mt-3 space-y-3">
+                  {userReviews.map((r) => (
+                    <article key={r.id} className="rounded-[16px] border border-line bg-white p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-[14px] font-semibold text-ink">{r.author}</p>
+                        <div className="flex items-center gap-1" aria-label={`Оценка ${r.rating} из 5`}>
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <Star
+                              key={i}
+                              size={13}
+                              aria-hidden="true"
+                              className={i < r.rating ? "fill-[#F59E0B] text-[#F59E0B]" : "text-[#DDE2EC]"}
+                            />
+                          ))}
+                          <span className="ml-1 text-[12px] text-muted">
+                            {new Date(r.createdAt).toLocaleDateString("ru-RU")}
+                          </span>
+                        </div>
+                      </div>
+                      <p className="mt-2 text-[14px] leading-relaxed text-muted">{r.text}</p>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-3 rounded-[16px] border border-line bg-page p-4 text-[13px] leading-relaxed text-muted">
+                  Отзывов об этой компании пока нет — мы не публикуем выдуманные оценки. Если вы брали здесь займ,
+                  расскажите, как всё прошло: это поможет другим.
+                </p>
+              )}
+
+              <div className="mt-3">
+                <ReviewForm offerSlug={offer.slug} offerName={offer.name} />
+              </div>
+
               <p className="mt-2 text-[12px] leading-relaxed text-muted">
-                Отзывы носят демонстрационный характер и не являются оценкой реальных клиентов.
-                Finvery не редактирует содержание, но удаляет оскорбления и персональные данные.
+                Отзывы оставляют посетители, мы проверяем их вручную и удаляем оскорбления и персональные данные.
+                Оценки не влияют на порядок компаний в каталоге.
               </p>
             </section>
 

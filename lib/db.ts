@@ -3,7 +3,7 @@ import path from "node:path";
 import { offers as seedOffers } from "@/data/offers";
 import { articles as seedArticles } from "@/data/articles";
 import { dedupeOffers } from "./dedupe";
-import type { Article, Offer } from "./types";
+import type { Article, Offer, UserReview } from "./types";
 
 export type ClickStat = { id: string; count: number; lastAt: string };
 
@@ -12,6 +12,7 @@ export type Db = {
   offers: Offer[];
   articles: Article[];
   clicks: Record<string, ClickStat>;
+  reviews?: UserReview[];
   updatedAt: string;
 };
 
@@ -24,6 +25,7 @@ function seed(): Db {
     offers: seedOffers.map((o) => ({ ...o, published: true })),
     articles: seedArticles,
     clicks: {},
+    reviews: [],
     updatedAt: new Date().toISOString(),
   };
 }
@@ -135,4 +137,55 @@ export function deleteArticle(slug: string) {
 
 export function resetDb() {
   writeDb(seed());
+}
+
+// ── Отзывы посетителей ────────────────────────────────────────────────
+
+export function getReviews(filter: { offerSlug?: string; status?: UserReview["status"] } = {}): UserReview[] {
+  const all = getDb().reviews ?? [];
+  return all
+    .filter((r) => (filter.offerSlug ? r.offerSlug === filter.offerSlug : true))
+    .filter((r) => (filter.status ? r.status === filter.status : true))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export function addReview(input: Omit<UserReview, "id" | "createdAt" | "status">): UserReview {
+  const db = getDb();
+  const review: UserReview = {
+    ...input,
+    id: `rv-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    createdAt: new Date().toISOString(),
+    status: "pending",
+  };
+  db.reviews = [review, ...(db.reviews ?? [])];
+  db.updatedAt = new Date().toISOString();
+  writeDb(db);
+  return review;
+}
+
+export function setReviewStatus(id: string, status: UserReview["status"]): UserReview | null {
+  const db = getDb();
+  const review = (db.reviews ?? []).find((r) => r.id === id);
+  if (!review) return null;
+  review.status = status;
+  db.updatedAt = new Date().toISOString();
+  writeDb(db);
+  return review;
+}
+
+export function deleteReview(id: string): boolean {
+  const db = getDb();
+  const before = (db.reviews ?? []).length;
+  db.reviews = (db.reviews ?? []).filter((r) => r.id !== id);
+  db.updatedAt = new Date().toISOString();
+  writeDb(db);
+  return db.reviews.length < before;
+}
+
+/** Средняя оценка и количество опубликованных отзывов по офферу */
+export function reviewStats(offerSlug: string): { avg: number | null; count: number } {
+  const published = getReviews({ offerSlug, status: "published" });
+  if (!published.length) return { avg: null, count: 0 };
+  const avg = published.reduce((s, r) => s + r.rating, 0) / published.length;
+  return { avg: Math.round(avg * 10) / 10, count: published.length };
 }

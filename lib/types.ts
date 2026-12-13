@@ -113,3 +113,17 @@ export type Collection = {
   faq: FaqItem[];
   updatedAt: string;
 };
+
+/** Отзыв посетителя: появляется на карточке только после модерации */
+export type UserReview = {
+  id: string;
+  offerId: string;
+  offerSlug: string;
+  author: string;
+  rating: number; // 1..5
+  text: string;
+  createdAt: string;
+  status: "pending" | "published" | "hidden";
+  /** IP не храним целиком — только хеш для защиты от накрутки */
+  ipHash?: string;
+};
