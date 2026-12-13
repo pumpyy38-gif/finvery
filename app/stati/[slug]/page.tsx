@@ -55,7 +55,23 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
   const article = getArticleBySlug(slug);
   if (!article) notFound();
 
-  const related = getArticles().filter((a) => a.slug !== article.slug).slice(0, 2);
+  // «Читайте также» по совпадению темы: общие значимые слова в заголовке, затем та же рубрика
+  const stop = new Set(["займ","займы","займа","кредит","кредиты","что","как","или","для","при","без","по","на","и","в","с","не","это","когда","где","почему","какой"]);
+  const words = (t: string) =>
+    new Set(t.toLowerCase().replace(/[^a-zа-яё0-9 ]/gi, " ").split(/\s+/).filter((w) => w.length > 3 && !stop.has(w)));
+  const mine = words(article.title + " " + (article.description ?? ""));
+  const related = getArticles()
+    .filter((a) => a.slug !== article.slug)
+    .map((a) => {
+      const other = words(a.title + " " + (a.description ?? ""));
+      let score = 0;
+      mine.forEach((w) => { if (other.has(w)) score += 2; });
+      if (a.category === article.category) score += 1;
+      return { a, score };
+    })
+    .sort((x, y) => y.score - x.score)
+    .slice(0, 3)
+    .map((x) => x.a);
   const relevantCollections = collectionsForArticle(article, collections, 3);
 
   const jsonLd = {
