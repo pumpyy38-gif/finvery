@@ -7,7 +7,7 @@ import { StickyOfferCta } from "@/components/StickyOfferCta";
 import { FaqList } from "@/components/FaqList";
 import { OfferCalculator } from "@/components/OfferCalculator";
 import { OfferCard } from "@/components/OfferCard";
-import { getOffers, getOfferBySlug } from "@/lib/db";
+import { getArticles, getOffers, getOfferBySlug } from "@/lib/db";
 import {
   approvalLabel,
   getMetrics,
@@ -68,6 +68,7 @@ export default async function OfferPage({ params }: { params: Promise<Params> })
   if (!offer) notFound();
 
   const metrics = getMetrics(offer);
+  const review = getArticles().find((a) => a.slug === offer.slug);
   const erid = /[?&]erid=([^&]+)/.exec(offer.offerUrl)?.[1] ?? "";
   // Похожие: тот же тип, без того же бренда, сначала — с пересекающимися суммами
   const overlap = (o: { amountMin: number; amountMax: number }) =>
@@ -455,6 +456,19 @@ export default async function OfferPage({ params }: { params: Promise<Params> })
             </div>
           </aside>
         </div>
+
+        {review && (
+          <section className="mt-12 rounded-[20px] border border-line bg-surface p-5">
+            <h2 className="text-[22px] font-extrabold sm:text-[24px]">Разбор: сколько стоит и что проверить</h2>
+            <p className="mt-2 text-[13px] leading-relaxed text-muted">
+              Подробно разобрали условия {offer.name}: расчёт переплаты, кому подходит, что смотреть в договоре и какие
+              документы нужны.
+            </p>
+            <Link href={`/stati/${review.slug}`} className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:underline">
+              Читать разбор «{review.title}» →
+            </Link>
+          </section>
+        )}
 
         <section className="mt-12">
           <div className="flex flex-wrap items-end justify-between gap-2">
