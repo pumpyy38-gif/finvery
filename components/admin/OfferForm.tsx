@@ -72,6 +72,53 @@ export function OfferForm({ initial, isNew }: { initial: Offer; isNew: boolean }
   const [faqText, setFaqText] = useState(initial.faq.map((f) => `${f.q} | ${f.a}`).join("\n"));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [checkResult, setCheckResult] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const linkValue = offer.offerUrl ?? "";
+  const linkIsBroken = /\/click\/?$/i.test(linkValue.trim()) || (/\/click\//.test(linkValue) && !/\/click\/[0-9a-fA-F]{16,}/.test(linkValue));
+  const goUrl = `https://finvery.ru/go/${offer.slug || "slug"}`;
+
+  async function checkLink() {
+    if (!linkValue.trim()) {
+      setCheckResult({ tone: "bad", text: "Поле пустое — вставь ссылку из кабинета." });
+      return;
+    }
+    setChecking(true);
+    setCheckResult(null);
+    try {
+      const res = await fetch("/api/admin/check-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: linkValue.trim() }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; status?: number; location?: string; error?: string };
+      if (!res.ok || data.error) {
+        setCheckResult({ tone: "bad", text: data.error ?? "не удалось проверить" });
+      } else if (data.location) {
+        setCheckResult({ tone: "ok", text: `Ответ ${data.status} → ${data.location.slice(0, 90)}` });
+      } else if (data.status && data.status < 400) {
+        setCheckResult({ tone: "ok", text: `Ответ ${data.status} — ссылка живая, редирект делает сам трекер` });
+      } else {
+        setCheckResult({ tone: "bad", text: `Ответ ${data.status ?? "—"} — проверь ссылку в кабинете` });
+      }
+    } catch {
+      setCheckResult({ tone: "bad", text: "Сервер не ответил, попробуй ещё раз" });
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  async function copyGo() {
+    try {
+      await navigator.clipboard.writeText(goUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      /* clipboard может быть недоступен */
+    }
+  }
 
   function set<K extends keyof Offer>(key: K, value: Offer[K]) {
     setOffer((prev) => ({ ...prev, [key]: value }));
@@ -170,6 +217,57 @@ export function OfferForm({ initial, isNew }: { initial: Offer; isNew: boolean }
       )}
 
       <div className="mt-4 space-y-4">
+        <section className="card border-2 border-accent/40 p-4">
+          <h2 className="text-[15px] font-bold">Кнопка на сайте</h2>
+          <p className="mt-1 text-[12px] text-muted">
+            Сюда вставляется трекинговая ссылка из кабинета. Одна и та же ссылка работает для всех кнопок этого
+            оффера: на главной, в подборках и в карточке — переход идёт через /go/.
+          </p>
+          <div className="mt-3">
+            <Field
+              label="Ссылка для кнопки (трекинговая)"
+              hint="Полный адрес вида https://order.zaim-srochno24.ru/click/<32 символа>. Если оставить пустым — подставится заглушка."
+            >
+              <input
+                className={`${inputClass} font-mono text-[12px]`}
+                value={linkValue}
+                onChange={(e) => {
+                  set("offerUrl", e.target.value);
+                  setCheckResult(null);
+                }}
+                placeholder="https://order.zaim-srochno24.ru/click/…"
+              />
+            </Field>
+          </div>
+          {linkIsBroken && (
+            <p className="mt-2 rounded-[10px] bg-warn-soft px-3 py-2 text-[12px] text-warn">
+              Ссылка обрезана: нет хэша после /click/. Скопируй её из кабинета целиком, иначе переход не засчитается.
+            </p>
+          )}
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button type="button" onClick={checkLink} disabled={checking} className="btn btn-ghost btn-sm disabled:opacity-60">
+              {checking ? "Проверяю…" : "Проверить ссылку"}
+            </button>
+            <span className="text-[12px] text-muted">Кнопка на сайте:</span>
+            <code className="rounded-[8px] bg-line/40 px-2 py-1 font-mono text-[12px] text-ink">{goUrl}</code>
+            <button type="button" onClick={copyGo} className="btn btn-ghost btn-sm">
+              {copied ? "Скопировано" : "Скопировать"}
+            </button>
+            <a href={goUrl} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
+              Открыть
+            </a>
+          </div>
+          {checkResult && (
+            <p
+              className={`mt-2 rounded-[10px] px-3 py-2 text-[12px] ${
+                checkResult.tone === "ok" ? "bg-success-soft text-success" : "bg-warn-soft text-warn"
+              }`}
+            >
+              {checkResult.text}
+            </p>
+          )}
+        </section>
+
         <section className="card p-4">
           <h2 className="text-[15px] font-bold">Основное</h2>
           <div className="mt-3 grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2">
@@ -349,11 +447,8 @@ export function OfferForm({ initial, isNew }: { initial: Offer; isNew: boolean }
         </section>
 
         <section className="card p-4">
-          <h2 className="text-[15px] font-bold">Тексты и ссылка</h2>
+          <h2 className="text-[15px] font-bold">Тексты</h2>
           <div className="mt-3 grid gap-3">
-            <Field label="Партнёрская ссылка" hint="Оставьте пустым — подставится заглушка с UTM">
-              <input className={inputClass} value={offer.offerUrl} onChange={(e) => set("offerUrl", e.target.value)} placeholder="https://…" />
-            </Field>
             <Field label="Плюсы (по одному в строке)">
               <textarea rows={3} className={areaClass} value={pros} onChange={(e) => setPros(e.target.value)} />
             </Field>
