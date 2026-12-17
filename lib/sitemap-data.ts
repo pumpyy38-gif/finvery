@@ -45,7 +45,9 @@ export function contentEntries(): Entry[] {
 
 /** Статьи и разборы: дата — дата публикации материала. */
 export function articleEntries(): Entry[] {
-  return getArticles().map((article) => ({
+  return getArticles()
+    .filter((article) => article.published !== false)
+    .map((article) => ({
     url: `${BASE}/stati/${article.slug}`,
     lastModified: new Date(article.date),
     changeFrequency: "monthly" as const,
