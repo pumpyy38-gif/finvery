@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const offer = getOfferBySlug(slug);
   if (!offer) return {};
   return {
-    title: `${offer.name} — условия, переплата и отзывы 2026`,
+    title: `${offer.name} — условия, переплата, отзывы`,
     description: `${offer.tagline}. ${offer.name}: до ${rub(offer.amountMax)} на срок ${offer.termMin}–${offer.termMax} дней, ПСК ${pskText(offer)}. Реестр Банка России ${offer.regNumber}.`,
     alternates: { canonical: `/offer/${offer.slug}` },
     openGraph: {
