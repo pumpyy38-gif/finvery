@@ -100,6 +100,8 @@ export type Article = {
   readingTime: number;
   author: string;
   content: string;
+  /** Черновик скрыт из выдачи и карты сайта; по прямому адресу открывается. */
+  published?: boolean;
 };
 
 export type Collection = {
