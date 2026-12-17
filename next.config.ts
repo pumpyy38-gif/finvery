@@ -44,6 +44,12 @@ const nextConfig: NextConfig = {
       { source: "/wp-login.php", destination: "/", permanent: true },
       { source: "/wp-admin/:path*", destination: "/", permanent: true },
       { source: "/xmlrpc.php", destination: "/", permanent: true },
+      // дубли статей: короткий вариант склеен с полным, чтобы страницы не конкурировали
+      { source: "/stati/chto-takoe-psk", destination: "/stati/chto-takoe-psk-i-pochemu-ona-bolshe-stavki", permanent: true },
+      { source: "/stati/kak-chitat-dogovor-zajma", destination: "/stati/kak-chitat-dogovor-zajma-12-punktov", permanent: true },
+      { source: "/stati/karta-ili-mikrozajm", destination: "/stati/kreditnaya-karta-ili-mikrozajm", permanent: true },
+      { source: "/stati/chto-delat-pri-prosrochke", destination: "/stati/prosrochka-pervye-7-dnej", permanent: true },
+      { source: "/stati/zajm-dlya-ip-i-samozanyatyh", destination: "/stati/zajm-samozanyatomu-i-ip", permanent: true },
     ];
   },
 };
