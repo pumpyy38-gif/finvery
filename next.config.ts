@@ -50,6 +50,7 @@ const nextConfig: NextConfig = {
       { source: "/stati/karta-ili-mikrozajm", destination: "/stati/kreditnaya-karta-ili-mikrozajm", permanent: true },
       { source: "/stati/chto-delat-pri-prosrochke", destination: "/stati/prosrochka-pervye-7-dnej", permanent: true },
       { source: "/stati/zajm-dlya-ip-i-samozanyatyh", destination: "/stati/zajm-samozanyatomu-i-ip", permanent: true },
+      { source: "/stati/kreditnaya-istoriya", destination: "/stati/kak-proverit-kreditnuyu-istoriyu", permanent: true },
     ];
   },
 };
